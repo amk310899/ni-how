@@ -463,6 +463,7 @@ const core=w=>w.ru.split(/[,;(]/)[0].trim().toLowerCase();
 const long=hz=>hz.length>3?' long':'';
 
 /* ---------- состояние ---------- */
+function adoptUI(){if(state.ui){Object.assign(UI,state.ui);saveUI();applyUI();syncUI()}}
 function saveUI(){try{localStorage.setItem('hsk-ui',JSON.stringify(UI))}catch(e){}}
 function smoothUI(){const r=document.documentElement;r.classList.add('theming');applyUI();saveUI();syncUI();clearTimeout(smoothUI.t);smoothUI.t=setTimeout(()=>r.classList.remove('theming'),650)}
 function syncUI(){const b=document.getElementById('pkm');if(b)b.setAttribute('aria-pressed',UI.pick?'true':'false');
@@ -491,7 +492,7 @@ function pickGreet(){
   else if(gap>=3){title='Скучал'+nm;body='<p>Начнём с лёгкого?</p>';btn='<button class="btn primary" data-pk="easy">Лёгкий повтор</button>'}
   else{title='Привет'+nm;body=`<p>${PK.day[d%PK.day.length]}</p>`}
   let late='';if(now.getHours()<5&&(UI.late===undefined||UI.late!==d)){late='<p class="muted small">Слова никуда не убегут, а вот выспаться надо.</p>';if(UI.pick){setTimeout(()=>{UI.late=d;saveUI()},0)}}
-  return `<div class="card pickhi"><div class="eyebrow">Пикми режим</div><h2>${title}</h2>${body}${late}${btn?'<div class="row">'+btn+'</div>':''}</div>`}
+  return `<div class="card pickhi"><div class="eyebrow">Пикми режим</div><h2>${title}</h2>${body}${late}<div class="row">${btn}<button class="btn" data-g="look">Сменить оформление</button></div></div>`}
 // тайное слово в поиске словаря
 function pkSecret(q){
   if(!UI.pick)return '';const s=q.toLowerCase().trim();if(s.length<3)return '';
@@ -539,7 +540,7 @@ function hearts(full){
 document.addEventListener('DOMContentLoaded',()=>{syncUI();
   document.getElementById('thm').onclick=()=>{UI.theme=UI.theme==='light'?'dark':'light';smoothUI()};
   document.getElementById('pkm').onclick=()=>{UI.pick=!UI.pick;smoothUI();if(UI.pick)hearts()}});
-const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
+const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
 let sessNoAudio=false;
 const canListen=()=>!state.noAudio&&!sessNoAudio&&('speechSynthesis' in window);
 function tick(kind,n){const d=today(),x=state.days[d]||(state.days[d]=[0,0,0,0,0]);x[kind]=(x[kind]||0)+n;for(const k of Object.keys(state.days))if(+k<d-120)delete state.days[k]}
@@ -559,6 +560,7 @@ let memOnly=false, cloudRef=null, cloudBusy=false, cloudDirty=false, current='ho
 function loadLocal(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.v===1)state=Object.assign(fresh(),d)}}catch(e){memOnly=true}rebuild(state.custom)}
 function save(){
   state.ts=Date.now();
+  state.ui={theme:UI.theme,pick:!!UI.pick,name:UI.name||'',bday:UI.bday||''};
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){memOnly=true}
   cloudDirty=true;pushCloud();bkQueue();syncLabel();
 }
@@ -596,7 +598,7 @@ async function bkSync(){
   try{
     const best=await bkScan();bkState='on';
     if(best&&(best.ts||0)>(state.ts||0)){
-      state=Object.assign(fresh(),best);rebuild(state.custom);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+      state=Object.assign(fresh(),best);rebuild(state.custom);adoptUI();applyLook();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
       bkNote='Прогресс загружен из папки с копиями. Копия сохранена '+new Date(best.ts).toLocaleString('ru-RU')+'.';
       if(['home','pick'].includes(current))go(state.level===null?'pick':'home');
     }else if(state.ts)bkQueue();
@@ -660,7 +662,7 @@ async function initCloud(){
     cloudRef=ref;
     if(d&&d.json){
       const remote=JSON.parse(d.json);
-      if(remote&&remote.v===1&&(remote.ts||0)>(state.ts||0)&&current==='home'){state=Object.assign(fresh(),remote);rebuild(state.custom);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};go('home')}
+      if(remote&&remote.v===1&&(remote.ts||0)>(state.ts||0)&&current==='home'){state=Object.assign(fresh(),remote);rebuild(state.custom);adoptUI();applyLook();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};go('home')}
       else if((state.ts||0)>(remote.ts||0)){cloudDirty=true;pushCloud()}
     }else if(state.ts){cloudDirty=true;pushCloud()}
     syncLabel();
@@ -1053,11 +1055,11 @@ function runTasks(o){
   }
   function settle(it,ok,html,canMine){
     if(!ok)pkRun=0;
-    if(UI.pick){if(ok){pkRun++;hearts(pkRun%10===0);if(pkRun===5)pkToast('Ну я же говорил');if(pkRun%10===0)pkToast('Ты опасно умная')}else html='<div class="pickline">Это просто палец промахнулся или программа заглючила, продолжай - ты справишься.</div>'+(html||'')}
+    if(UI.pick){if(ok){pkRun++;if(!state.fx||pkRun%10===0)hearts(pkRun%10===0);if(pkRun===5)pkToast('Ну я же говорил');if(pkRun%10===0)pkToast('Ты опасно умная')}else html='<div class="pickline">Это просто палец промахнулся или программа заглючила, продолжай - ты справишься.</div>'+(html||'')}
     if(it.w){if(!res.has(it.w.hz))res.set(it.w.hz,true);if(!ok)res.set(it.w.hz,false);if(o.onAnswer)o.onAnswer(it.w,ok)}
     const rec={ok};log.push(rec);if(it.type==='build')sres.push(rec);
     const xpv=(XPV[it.type]||2)*(it.hinted?.5:1)*(o.exam?1.5:1);tick(4,1);
-    if(ok){tick(3,1);if(it.type==='typed'||it.type==='stype')gStat('typed');if(it.type==='build'&&!it.hinted)gStat('build');addXP(xpv);if(!UI.pick&&state.fx)fxBurst(state.fx)}
+    if(ok){tick(3,1);if(it.type==='typed'||it.type==='stype')gStat('typed');if(it.type==='build'&&!it.hinted)gStat('build');addXP(xpv);if(state.fx)fxBurst(state.fx)}
     let requeued=false;
     if(!ok&&o.retry&&(it.tries||0)<2){items.push(Object.assign({},it,{tries:(it.tries||0)+1}));requeued=true}else done++;
     const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'no');
@@ -1647,7 +1649,7 @@ function vMy(){
 function vSettings(){
   view.innerHTML=`<div><h1>Настройки</h1></div>
   <div class="card pkonly"><h3>Пикми режим</h3><p class="muted">Имя для приветствий и день рождения. Хранятся только на этом устройстве.</p>
-    <div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="День рождения, ДД.ММ" aria-label="День рождения, ДД.ММ" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn primary" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div></div>
+    <div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="День рождения, ДД.ММ" aria-label="День рождения, ДД.ММ" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn primary" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button class="btn" data-g="look">Сменить оформление</button></div></div>
   <div class="card"><h3>Цель, озвучка и размер</h3><p class="muted">Дневная цель в очках. Урок из 5 слов даёт примерно 60–80 очков.</p>
     <div class="row"><div class="seg">${[[50,'50 · лёгкая'],[100,'100 · обычная'],[150,'150 · серьёзная']].map(x=>`<button data-g="goal" data-v="${x[0]}" aria-pressed="${state.goal===x[0]}">${x[1]}</button>`).join('')}</div></div>
     <div class="row" style="margin-top:10px"><div class="seg">${[[1,'Обычная речь'],[2,'Медленная речь']].map(x=>`<button data-g="rate" data-v="${x[0]}" aria-pressed="${(state.rate||1)===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -1695,7 +1697,7 @@ function vSettings(){
       const n=Object.keys(d.st).length,when=d.ts?new Date(d.ts).toLocaleDateString('ru-RU'):'дата неизвестна';
       bmsg(`В копии: уровень ${d.level===null?'не выбран':LVNAME[d.level]}, слов с отметками: ${n}, своих слов: ${(d.custom||[]).length}, сохранено ${when}. Текущий прогресс будет заменён.`);
       document.getElementById('bkconf').innerHTML='<button class="btn bad" data-act="bkyes">Заменить прогресс копией</button><button class="btn" data-act="bkno">Отмена</button>';
-      H.bkyes=()=>{state=Object.assign(fresh(),d);rebuild(state.custom);save();vSettings();document.getElementById('bkmsg').textContent='Прогресс загружен из копии.'};
+      H.bkyes=()=>{state=Object.assign(fresh(),d);rebuild(state.custom);adoptUI();applyLook();save();vSettings();document.getElementById('bkmsg').textContent='Прогресс загружен из копии.'};
       H.bkno=()=>vSettings();
     };r.readAsText(f);
   });
@@ -1707,7 +1709,7 @@ function vSettings(){
   H.scr=b=>{const l=+b.dataset.lv;for(const w of ALL)if(w.lv===l&&'ku'.includes(st(w)))delete state.st[w.hz];go('screen',l)};
   H.exp=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(state))));document.getElementById('code').value=c;
     try{navigator.clipboard.writeText(c).then(()=>msg('Код скопирован'),()=>msg('Скопируй код из поля вручную'))}catch(e){msg('Скопируй код из поля вручную')}};
-  H.imp=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(!d||d.v!==1)throw 0;state=Object.assign(fresh(),d);rebuild(state.custom);save();msg('Прогресс загружен')}catch(e){msg('Код не распознан: проверь, что он вставлен целиком')}};
+  H.imp=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(!d||d.v!==1)throw 0;state=Object.assign(fresh(),d);rebuild(state.custom);adoptUI();applyLook();save();msg('Прогресс загружен')}catch(e){msg('Код не распознан: проверь, что он вставлен целиком')}};
   H.rst1=()=>{document.getElementById('rst').innerHTML='<span>Точно удалить весь прогресс?</span><button class="btn bad" data-act="rst2">Да, удалить</button><button class="btn" data-act="rst0">Отмена</button>'};
   H.rst0=()=>vSettings();
   H.rst2=()=>{state=fresh();rebuild([]);save();go('pick')};

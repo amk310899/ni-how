@@ -38,17 +38,26 @@ applyUI();
   --good:#5cc18d; --good-soft:#18301f; --bad:#ef7d72; --bad-soft:#3a1d1b; --warn:#e0a84a; --warn-soft:#33290f;
 }
 /* ===== игровой слой: оформления из магазина, герой-карточка, карта пути, награды ===== */
+/* --- бесплатные палитры пикми режима --- */
+:root[data-pick][data-pskin="lavender"]{--bg:#f3effc;--surface:#fdfcff;--ink:#2a1c47;--muted:#6f5f93;--line:#d9cdf2;--accent:#7a4fd0;--accent-ink:#ffffff;--soft:#e7dcfb}
+:root[data-pick][data-pskin="lavender"][data-theme="dark"]{--bg:#15101f;--surface:#1f172e;--ink:#efe8fc;--muted:#b3a3d6;--line:#3a2c56;--accent:#b99bf5;--accent-ink:#22104a;--soft:#33254f}
+:root[data-pick][data-pskin="peach"]{--bg:#fff1e8;--surface:#fffbf8;--ink:#42200f;--muted:#8f6450;--line:#f6d3bd;--accent:#e0602b;--accent-ink:#ffffff;--soft:#ffe1cd}
+:root[data-pick][data-pskin="peach"][data-theme="dark"]{--bg:#1d130d;--surface:#2a1b13;--ink:#fdebdf;--muted:#cfa48c;--line:#4d3223;--accent:#ffa477;--accent-ink:#3d1503;--soft:#48291a}
+:root[data-pick][data-pskin="mint"]{--bg:#eafaf5;--surface:#fbfffd;--ink:#0f3a2f;--muted:#4f7f72;--line:#c2ebdf;--accent:#12927a;--accent-ink:#ffffff;--soft:#d2f4ea}
+:root[data-pick][data-pskin="mint"][data-theme="dark"]{--bg:#0c1917;--surface:#132421;--ink:#e3faf4;--muted:#93c7ba;--line:#24443d;--accent:#6fe0c4;--accent-ink:#06302a;--soft:#18392f}
+:root[data-pick][data-pskin="sky"]{--bg:#eaf5fd;--surface:#fbfdff;--ink:#10304a;--muted:#55768f;--line:#c4e0f5;--accent:#2385d6;--accent-ink:#ffffff;--soft:#d5ebfb}
+:root[data-pick][data-pskin="sky"][data-theme="dark"]{--bg:#0c151d;--surface:#13202c;--ink:#e4f2fc;--muted:#94b6d0;--line:#243b4e;--accent:#7cc0f7;--accent-ink:#06243d;--soft:#18324a}
 /* --- палитры (покупаются за очки) --- */
-:root[data-skin="jade"]{--bg:#f1f8f5;--surface:#ffffff;--line:#cfe3db;--accent:#0f7a5c;--accent-ink:#ffffff;--soft:#d9f1e8}
-:root[data-skin="jade"][data-theme="dark"]{--bg:#0c1815;--surface:#13231e;--line:#24423a;--accent:#5fd3ac;--accent-ink:#06261c;--soft:#143a30}
-:root[data-skin="lantern"]{--bg:#fdf5f2;--surface:#ffffff;--line:#efd3cc;--accent:#b93223;--accent-ink:#ffffff;--soft:#fbe1dc}
-:root[data-skin="lantern"][data-theme="dark"]{--bg:#1a100f;--surface:#261715;--line:#4a2b26;--accent:#ff8a73;--accent-ink:#3a0d05;--soft:#45211b}
-:root[data-skin="ink"]{--bg:#f4f2ea;--surface:#fffdf7;--line:#d9d4c4;--accent:#2a2a2a;--accent-ink:#ffffff;--soft:#e7e3d6}
-:root[data-skin="ink"][data-theme="dark"]{--bg:#111111;--surface:#1b1b1b;--line:#343434;--accent:#e8e3d3;--accent-ink:#1a1a1a;--soft:#2e2e2e}
-:root[data-skin="gold"]{--bg:#fbf6e7;--surface:#fffdf6;--line:#eadcae;--accent:#8f6200;--accent-ink:#ffffff;--soft:#f6e7bd}
-:root[data-skin="gold"][data-theme="dark"]{--bg:#16130b;--surface:#211c11;--line:#463a1c;--accent:#f2c14e;--accent-ink:#3a2a00;--soft:#3d3113}
-:root[data-skin="plum"]{--bg:#faf3fa;--surface:#ffffff;--line:#e6cfe7;--accent:#873787;--accent-ink:#ffffff;--soft:#f1ddf1}
-:root[data-skin="plum"][data-theme="dark"]{--bg:#160e17;--surface:#221622;--line:#442b45;--accent:#dd9be0;--accent-ink:#3a0f3c;--soft:#3f2140}
+:root[data-skin="jade"],:root[data-pick][data-skin="jade"]{--bg:#f1f8f5;--surface:#ffffff;--line:#cfe3db;--accent:#0f7a5c;--accent-ink:#ffffff;--soft:#d9f1e8}
+:root[data-skin="jade"][data-theme="dark"],:root[data-pick][data-skin="jade"][data-theme="dark"]{--bg:#0c1815;--surface:#13231e;--line:#24423a;--accent:#5fd3ac;--accent-ink:#06261c;--soft:#143a30}
+:root[data-skin="lantern"],:root[data-pick][data-skin="lantern"]{--bg:#fdf5f2;--surface:#ffffff;--line:#efd3cc;--accent:#b93223;--accent-ink:#ffffff;--soft:#fbe1dc}
+:root[data-skin="lantern"][data-theme="dark"],:root[data-pick][data-skin="lantern"][data-theme="dark"]{--bg:#1a100f;--surface:#261715;--line:#4a2b26;--accent:#ff8a73;--accent-ink:#3a0d05;--soft:#45211b}
+:root[data-skin="ink"],:root[data-pick][data-skin="ink"]{--bg:#f4f2ea;--surface:#fffdf7;--line:#d9d4c4;--accent:#2a2a2a;--accent-ink:#ffffff;--soft:#e7e3d6}
+:root[data-skin="ink"][data-theme="dark"],:root[data-pick][data-skin="ink"][data-theme="dark"]{--bg:#111111;--surface:#1b1b1b;--line:#343434;--accent:#e8e3d3;--accent-ink:#1a1a1a;--soft:#2e2e2e}
+:root[data-skin="gold"],:root[data-pick][data-skin="gold"]{--bg:#fbf6e7;--surface:#fffdf6;--line:#eadcae;--accent:#8f6200;--accent-ink:#ffffff;--soft:#f6e7bd}
+:root[data-skin="gold"][data-theme="dark"],:root[data-pick][data-skin="gold"][data-theme="dark"]{--bg:#16130b;--surface:#211c11;--line:#463a1c;--accent:#f2c14e;--accent-ink:#3a2a00;--soft:#3d3113}
+:root[data-skin="plum"],:root[data-pick][data-skin="plum"]{--bg:#faf3fa;--surface:#ffffff;--line:#e6cfe7;--accent:#873787;--accent-ink:#ffffff;--soft:#f1ddf1}
+:root[data-skin="plum"][data-theme="dark"],:root[data-pick][data-skin="plum"][data-theme="dark"]{--bg:#160e17;--surface:#221622;--line:#442b45;--accent:#dd9be0;--accent-ink:#3a0f3c;--soft:#3f2140}
 
 /* --- фоны (покупаются за очки): слой под всем содержимым --- */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease}
@@ -550,7 +559,7 @@ button.tm:hover{border-color:var(--accent)}
     <button data-nav="settings">Настройки</button>
   </nav>
 </header>
-<main id="main"><div class="wrap" id="view"></div><footer class="ver">Тренажёр HSK · версия 1.30 · 30.11.2026 · словарные данные: БКРС (bkrs.info)<div class="pkonly" id="pkfoot"></div></footer></main>
+<main id="main"><div class="wrap" id="view"></div><footer class="ver">Тренажёр HSK · версия 1.31 · 30.11.2026 · словарные данные: БКРС (bkrs.info)<div class="pkonly" id="pkfoot"></div></footer></main>
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Иероглиф"></div></div>
 <script>/**
@@ -610,6 +619,7 @@ const core=w=>w.ru.split(/[,;(]/)[0].trim().toLowerCase();
 const long=hz=>hz.length>3?' long':'';
 
 /* ---------- состояние ---------- */
+function adoptUI(){if(state.ui){Object.assign(UI,state.ui);saveUI();applyUI();syncUI()}}
 function saveUI(){try{localStorage.setItem('hsk-ui',JSON.stringify(UI))}catch(e){}}
 function smoothUI(){const r=document.documentElement;r.classList.add('theming');applyUI();saveUI();syncUI();clearTimeout(smoothUI.t);smoothUI.t=setTimeout(()=>r.classList.remove('theming'),650)}
 function syncUI(){const b=document.getElementById('pkm');if(b)b.setAttribute('aria-pressed',UI.pick?'true':'false');
@@ -638,7 +648,7 @@ function pickGreet(){
   else if(gap>=3){title='Скучал'+nm;body='<p>Начнём с лёгкого?</p>';btn='<button class="btn primary" data-pk="easy">Лёгкий повтор</button>'}
   else{title='Привет'+nm;body=`<p>${PK.day[d%PK.day.length]}</p>`}
   let late='';if(now.getHours()<5&&(UI.late===undefined||UI.late!==d)){late='<p class="muted small">Слова никуда не убегут, а вот выспаться надо.</p>';if(UI.pick){setTimeout(()=>{UI.late=d;saveUI()},0)}}
-  return `<div class="card pickhi"><div class="eyebrow">Пикми режим</div><h2>${title}</h2>${body}${late}${btn?'<div class="row">'+btn+'</div>':''}</div>`}
+  return `<div class="card pickhi"><div class="eyebrow">Пикми режим</div><h2>${title}</h2>${body}${late}<div class="row">${btn}<button class="btn" data-g="look">Сменить оформление</button></div></div>`}
 // тайное слово в поиске словаря
 function pkSecret(q){
   if(!UI.pick)return '';const s=q.toLowerCase().trim();if(s.length<3)return '';
@@ -686,7 +696,7 @@ function hearts(full){
 document.addEventListener('DOMContentLoaded',()=>{syncUI();
   document.getElementById('thm').onclick=()=>{UI.theme=UI.theme==='light'?'dark':'light';smoothUI()};
   document.getElementById('pkm').onclick=()=>{UI.pick=!UI.pick;smoothUI();if(UI.pick)hearts()}});
-const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
+const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
 let sessNoAudio=false;
 const canListen=()=>!state.noAudio&&!sessNoAudio&&('speechSynthesis' in window);
 function tick(kind,n){const d=today(),x=state.days[d]||(state.days[d]=[0,0,0,0,0]);x[kind]=(x[kind]||0)+n;for(const k of Object.keys(state.days))if(+k<d-120)delete state.days[k]}
@@ -706,6 +716,7 @@ let memOnly=false, cloudRef=null, cloudBusy=false, cloudDirty=false, current='ho
 function loadLocal(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.v===1)state=Object.assign(fresh(),d)}}catch(e){memOnly=true}rebuild(state.custom)}
 function save(){
   state.ts=Date.now();
+  state.ui={theme:UI.theme,pick:!!UI.pick,name:UI.name||'',bday:UI.bday||''};
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){memOnly=true}
   cloudDirty=true;pushCloud();bkQueue();syncLabel();
 }
@@ -743,7 +754,7 @@ async function bkSync(){
   try{
     const best=await bkScan();bkState='on';
     if(best&&(best.ts||0)>(state.ts||0)){
-      state=Object.assign(fresh(),best);rebuild(state.custom);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+      state=Object.assign(fresh(),best);rebuild(state.custom);adoptUI();applyLook();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
       bkNote='Прогресс загружен из папки с копиями. Копия сохранена '+new Date(best.ts).toLocaleString('ru-RU')+'.';
       if(['home','pick'].includes(current))go(state.level===null?'pick':'home');
     }else if(state.ts)bkQueue();
@@ -807,7 +818,7 @@ async function initCloud(){
     cloudRef=ref;
     if(d&&d.json){
       const remote=JSON.parse(d.json);
-      if(remote&&remote.v===1&&(remote.ts||0)>(state.ts||0)&&current==='home'){state=Object.assign(fresh(),remote);rebuild(state.custom);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};go('home')}
+      if(remote&&remote.v===1&&(remote.ts||0)>(state.ts||0)&&current==='home'){state=Object.assign(fresh(),remote);rebuild(state.custom);adoptUI();applyLook();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};go('home')}
       else if((state.ts||0)>(remote.ts||0)){cloudDirty=true;pushCloud()}
     }else if(state.ts){cloudDirty=true;pushCloud()}
     syncLabel();
@@ -1200,11 +1211,11 @@ function runTasks(o){
   }
   function settle(it,ok,html,canMine){
     if(!ok)pkRun=0;
-    if(UI.pick){if(ok){pkRun++;hearts(pkRun%10===0);if(pkRun===5)pkToast('Ну я же говорил');if(pkRun%10===0)pkToast('Ты опасно умная')}else html='<div class="pickline">Это просто палец промахнулся или программа заглючила, продолжай - ты справишься.</div>'+(html||'')}
+    if(UI.pick){if(ok){pkRun++;if(!state.fx||pkRun%10===0)hearts(pkRun%10===0);if(pkRun===5)pkToast('Ну я же говорил');if(pkRun%10===0)pkToast('Ты опасно умная')}else html='<div class="pickline">Это просто палец промахнулся или программа заглючила, продолжай - ты справишься.</div>'+(html||'')}
     if(it.w){if(!res.has(it.w.hz))res.set(it.w.hz,true);if(!ok)res.set(it.w.hz,false);if(o.onAnswer)o.onAnswer(it.w,ok)}
     const rec={ok};log.push(rec);if(it.type==='build')sres.push(rec);
     const xpv=(XPV[it.type]||2)*(it.hinted?.5:1)*(o.exam?1.5:1);tick(4,1);
-    if(ok){tick(3,1);if(it.type==='typed'||it.type==='stype')gStat('typed');if(it.type==='build'&&!it.hinted)gStat('build');addXP(xpv);if(!UI.pick&&state.fx)fxBurst(state.fx)}
+    if(ok){tick(3,1);if(it.type==='typed'||it.type==='stype')gStat('typed');if(it.type==='build'&&!it.hinted)gStat('build');addXP(xpv);if(state.fx)fxBurst(state.fx)}
     let requeued=false;
     if(!ok&&o.retry&&(it.tries||0)<2){items.push(Object.assign({},it,{tries:(it.tries||0)+1}));requeued=true}else done++;
     const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'no');
@@ -1838,6 +1849,8 @@ const SKINS=[
   {id:'ink',t:'Тушь и рисовая бумага',zh:'墨',p:350,sw:['#2a2a2a','#f4f2ea','#1b1b1b','#e8e3d3']},
   {id:'gold',t:'Императорское золото',zh:'金',p:500,sw:['#8f6200','#f6e7bd','#211c11','#f2c14e']},
   {id:'plum',t:'Цветущая слива',zh:'梅',p:400,sw:['#873787','#f1ddf1','#221622','#dd9be0']}];
+const PSKINS=[{id:'',t:'Роза',zh:'粉',sw:['#fdeaf2','#d22d6a','#2a1721','#ff8ab5']},{id:'lavender',t:'Лаванда',zh:'紫',sw:['#e7dcfb','#7a4fd0','#1f172e','#b99bf5']},
+  {id:'peach',t:'Персик',zh:'桃',sw:['#ffe1cd','#e0602b','#2a1b13','#ffa477']},{id:'mint',t:'Мята',zh:'绿',sw:['#d2f4ea','#12927a','#132421','#6fe0c4']},{id:'sky',t:'Небо',zh:'天',sw:['#d5ebfb','#2385d6','#13202c','#7cc0f7']}];
 const BGS=[
   {id:'waves',t:'Морские волны',zh:'海',p:200},
   {id:'lattice',t:'Оконная решётка',zh:'窗',p:200},
@@ -1854,7 +1867,7 @@ const FXS=[
 function applyLook(){
   const r=document.documentElement;
   const set=(k,v)=>{if(v)r.setAttribute(k,v);else r.removeAttribute(k)};
-  set('data-skin',state.skin);set('data-bg',state.bg);set('data-bighz',state.bigHz?'1':'');
+  set('data-skin',state.skin);set('data-pskin',state.pskin);set('data-bg',state.bg);set('data-bighz',state.bigHz?'1':'');
 }
 function fxBurst(kind){
   if(!kind||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate)return;
@@ -2085,7 +2098,9 @@ function vRewards(tab){
       ${own?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="${kind}" data-id="${x.id}">${on?'Снять':'Применить'}</button>`
         :`<button class="btn" data-g="buy" data-kind="${kind}" data-id="${x.id}" ${state.coins>=x.p?'':'disabled'}><span class="price">${COIN} ${x.p}</span></button>`}
       ${kind==='fx'?`<button class="btn ghost" data-g="fxtry" data-id="${x.id}">Показать</button>`:''}</div>`};
-  const shop=`<p class="muted" style="margin:0">Монеты начисляются вместе с очками: за верные ответы, уровни и достижения. Купленное остаётся навсегда и переносится вместе с прогрессом. В пикми режиме цвета остаются розовыми, фон и эффекты работают.</p>
+  const shop=`<p class="muted" style="margin:0">Монеты начисляются вместе с очками: за верные ответы, уровни и достижения. Купленное остаётся навсегда и переносится вместе с прогрессом.</p>
+    ${UI.pick?`<h3>Палитры пикми режима · бесплатно</h3><div class="shopgrid">${PSKINS.map(x=>{const on=!state.skin&&(state.pskin||'')===x.id;return `<div class="sitem${on?' on':''}"><div class="sprev sk"><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div><b>${esc(x.t)}</b><button class="btn${on?'':' primary'}" data-g="pskin" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбрана':'Применить'}</button></div>`}).join('')}</div>
+    <p class="muted small" style="margin:0">В пикми режиме сердечки идут по умолчанию. Если выбрать эффект ниже, он заменит сердечки, а дождь из сердечек за серию из 10 верных ответов останется.</p>`:''}
     <h3>Цветовые палитры</h3><div class="shopgrid">${SKINS.map(x=>item(x,'skin')).join('')}</div>
     <h3>Фоны</h3><div class="shopgrid">${BGS.map(x=>item(x,'bg')).join('')}</div>
     <h3>Эффекты за верный ответ</h3><div class="shopgrid">${FXS.map(x=>item(x,'fx')).join('')}</div>`;
@@ -2110,6 +2125,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;
   if(g==='cont'){contPlan().go();return}
   if(g==='rewards'){go('rewards');return}
+  if(g==='look'){rwTab='shop';go('rewards');return}
+  if(g==='pskin'){state.pskin=b.dataset.id;state.skin='';applyLook();save();vRewards();return}
   if(g==='home'){go('home');return}
   if(g==='tab'){vRewards(b.dataset.tab);return}
   if(g==='blitz'){go('blitz');return}
@@ -2132,7 +2149,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 function vSettings(){
   view.innerHTML=`<div><h1>Настройки</h1></div>
   <div class="card pkonly"><h3>Пикми режим</h3><p class="muted">Имя для приветствий и день рождения. Хранятся только на этом устройстве.</p>
-    <div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="День рождения, ДД.ММ" aria-label="День рождения, ДД.ММ" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn primary" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div></div>
+    <div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="День рождения, ДД.ММ" aria-label="День рождения, ДД.ММ" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn primary" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button class="btn" data-g="look">Сменить оформление</button></div></div>
   <div class="card"><h3>Цель, озвучка и размер</h3><p class="muted">Дневная цель в очках. Урок из 5 слов даёт примерно 60–80 очков.</p>
     <div class="row"><div class="seg">${[[50,'50 · лёгкая'],[100,'100 · обычная'],[150,'150 · серьёзная']].map(x=>`<button data-g="goal" data-v="${x[0]}" aria-pressed="${state.goal===x[0]}">${x[1]}</button>`).join('')}</div></div>
     <div class="row" style="margin-top:10px"><div class="seg">${[[1,'Обычная речь'],[2,'Медленная речь']].map(x=>`<button data-g="rate" data-v="${x[0]}" aria-pressed="${(state.rate||1)===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -2161,7 +2178,7 @@ function vSettings(){
   <div class="card"><h3>Перенос прогресса кодом</h3><p class="muted">Запасной способ без файла: скопируй код и вставь его на другом устройстве.</p>
     <textarea id="code" aria-label="Код прогресса"></textarea>
     <div class="row"><button class="btn" data-act="exp">Показать и скопировать мой код</button><button class="btn" data-act="imp">Загрузить прогресс из кода</button><span class="muted small" id="msg"></span></div></div>
-  <div class="card"><h3>О данных</h3><p class="muted">Версия приложения: 1.30 от 30.11.2026. Списки слов: HSK 3.0, редакция 2025 года. Порядок черт: библиотека Hanzi Writer и данные Make Me a Hanzi (открытые лицензии).</p></div>
+  <div class="card"><h3>О данных</h3><p class="muted">Версия приложения: 1.31 от 30.11.2026. Списки слов: HSK 3.0, редакция 2025 года. Порядок черт: библиотека Hanzi Writer и данные Make Me a Hanzi (открытые лицензии).</p></div>
   <div class="card"><h3>Сброс</h3><p class="muted">Удаляет весь прогресс без возможности восстановления.</p>
     <div class="row" id="rst"><button class="btn bad" data-act="rst1">Сбросить прогресс</button></div></div>`;
   const msg=t=>document.getElementById('msg').textContent=t;
@@ -2180,7 +2197,7 @@ function vSettings(){
       const n=Object.keys(d.st).length,when=d.ts?new Date(d.ts).toLocaleDateString('ru-RU'):'дата неизвестна';
       bmsg(`В копии: уровень ${d.level===null?'не выбран':LVNAME[d.level]}, слов с отметками: ${n}, своих слов: ${(d.custom||[]).length}, сохранено ${when}. Текущий прогресс будет заменён.`);
       document.getElementById('bkconf').innerHTML='<button class="btn bad" data-act="bkyes">Заменить прогресс копией</button><button class="btn" data-act="bkno">Отмена</button>';
-      H.bkyes=()=>{state=Object.assign(fresh(),d);rebuild(state.custom);save();vSettings();document.getElementById('bkmsg').textContent='Прогресс загружен из копии.'};
+      H.bkyes=()=>{state=Object.assign(fresh(),d);rebuild(state.custom);adoptUI();applyLook();save();vSettings();document.getElementById('bkmsg').textContent='Прогресс загружен из копии.'};
       H.bkno=()=>vSettings();
     };r.readAsText(f);
   });
@@ -2192,7 +2209,7 @@ function vSettings(){
   H.scr=b=>{const l=+b.dataset.lv;for(const w of ALL)if(w.lv===l&&'ku'.includes(st(w)))delete state.st[w.hz];go('screen',l)};
   H.exp=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(state))));document.getElementById('code').value=c;
     try{navigator.clipboard.writeText(c).then(()=>msg('Код скопирован'),()=>msg('Скопируй код из поля вручную'))}catch(e){msg('Скопируй код из поля вручную')}};
-  H.imp=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(!d||d.v!==1)throw 0;state=Object.assign(fresh(),d);rebuild(state.custom);save();msg('Прогресс загружен')}catch(e){msg('Код не распознан: проверь, что он вставлен целиком')}};
+  H.imp=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(!d||d.v!==1)throw 0;state=Object.assign(fresh(),d);rebuild(state.custom);adoptUI();applyLook();save();msg('Прогресс загружен')}catch(e){msg('Код не распознан: проверь, что он вставлен целиком')}};
   H.rst1=()=>{document.getElementById('rst').innerHTML='<span>Точно удалить весь прогресс?</span><button class="btn bad" data-act="rst2">Да, удалить</button><button class="btn" data-act="rst0">Отмена</button>'};
   H.rst0=()=>vSettings();
   H.rst2=()=>{state=fresh();rebuild([]);save();go('pick')};

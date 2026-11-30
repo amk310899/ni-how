@@ -1,15 +1,24 @@
 /* ===== игровой слой: оформления из магазина, герой-карточка, карта пути, награды ===== */
+/* --- бесплатные палитры пикми режима --- */
+:root[data-pick][data-pskin="lavender"]{--bg:#f3effc;--surface:#fdfcff;--ink:#2a1c47;--muted:#6f5f93;--line:#d9cdf2;--accent:#7a4fd0;--accent-ink:#ffffff;--soft:#e7dcfb}
+:root[data-pick][data-pskin="lavender"][data-theme="dark"]{--bg:#15101f;--surface:#1f172e;--ink:#efe8fc;--muted:#b3a3d6;--line:#3a2c56;--accent:#b99bf5;--accent-ink:#22104a;--soft:#33254f}
+:root[data-pick][data-pskin="peach"]{--bg:#fff1e8;--surface:#fffbf8;--ink:#42200f;--muted:#8f6450;--line:#f6d3bd;--accent:#e0602b;--accent-ink:#ffffff;--soft:#ffe1cd}
+:root[data-pick][data-pskin="peach"][data-theme="dark"]{--bg:#1d130d;--surface:#2a1b13;--ink:#fdebdf;--muted:#cfa48c;--line:#4d3223;--accent:#ffa477;--accent-ink:#3d1503;--soft:#48291a}
+:root[data-pick][data-pskin="mint"]{--bg:#eafaf5;--surface:#fbfffd;--ink:#0f3a2f;--muted:#4f7f72;--line:#c2ebdf;--accent:#12927a;--accent-ink:#ffffff;--soft:#d2f4ea}
+:root[data-pick][data-pskin="mint"][data-theme="dark"]{--bg:#0c1917;--surface:#132421;--ink:#e3faf4;--muted:#93c7ba;--line:#24443d;--accent:#6fe0c4;--accent-ink:#06302a;--soft:#18392f}
+:root[data-pick][data-pskin="sky"]{--bg:#eaf5fd;--surface:#fbfdff;--ink:#10304a;--muted:#55768f;--line:#c4e0f5;--accent:#2385d6;--accent-ink:#ffffff;--soft:#d5ebfb}
+:root[data-pick][data-pskin="sky"][data-theme="dark"]{--bg:#0c151d;--surface:#13202c;--ink:#e4f2fc;--muted:#94b6d0;--line:#243b4e;--accent:#7cc0f7;--accent-ink:#06243d;--soft:#18324a}
 /* --- палитры (покупаются за очки) --- */
-:root[data-skin="jade"]{--bg:#f1f8f5;--surface:#ffffff;--line:#cfe3db;--accent:#0f7a5c;--accent-ink:#ffffff;--soft:#d9f1e8}
-:root[data-skin="jade"][data-theme="dark"]{--bg:#0c1815;--surface:#13231e;--line:#24423a;--accent:#5fd3ac;--accent-ink:#06261c;--soft:#143a30}
-:root[data-skin="lantern"]{--bg:#fdf5f2;--surface:#ffffff;--line:#efd3cc;--accent:#b93223;--accent-ink:#ffffff;--soft:#fbe1dc}
-:root[data-skin="lantern"][data-theme="dark"]{--bg:#1a100f;--surface:#261715;--line:#4a2b26;--accent:#ff8a73;--accent-ink:#3a0d05;--soft:#45211b}
-:root[data-skin="ink"]{--bg:#f4f2ea;--surface:#fffdf7;--line:#d9d4c4;--accent:#2a2a2a;--accent-ink:#ffffff;--soft:#e7e3d6}
-:root[data-skin="ink"][data-theme="dark"]{--bg:#111111;--surface:#1b1b1b;--line:#343434;--accent:#e8e3d3;--accent-ink:#1a1a1a;--soft:#2e2e2e}
-:root[data-skin="gold"]{--bg:#fbf6e7;--surface:#fffdf6;--line:#eadcae;--accent:#8f6200;--accent-ink:#ffffff;--soft:#f6e7bd}
-:root[data-skin="gold"][data-theme="dark"]{--bg:#16130b;--surface:#211c11;--line:#463a1c;--accent:#f2c14e;--accent-ink:#3a2a00;--soft:#3d3113}
-:root[data-skin="plum"]{--bg:#faf3fa;--surface:#ffffff;--line:#e6cfe7;--accent:#873787;--accent-ink:#ffffff;--soft:#f1ddf1}
-:root[data-skin="plum"][data-theme="dark"]{--bg:#160e17;--surface:#221622;--line:#442b45;--accent:#dd9be0;--accent-ink:#3a0f3c;--soft:#3f2140}
+:root[data-skin="jade"],:root[data-pick][data-skin="jade"]{--bg:#f1f8f5;--surface:#ffffff;--line:#cfe3db;--accent:#0f7a5c;--accent-ink:#ffffff;--soft:#d9f1e8}
+:root[data-skin="jade"][data-theme="dark"],:root[data-pick][data-skin="jade"][data-theme="dark"]{--bg:#0c1815;--surface:#13231e;--line:#24423a;--accent:#5fd3ac;--accent-ink:#06261c;--soft:#143a30}
+:root[data-skin="lantern"],:root[data-pick][data-skin="lantern"]{--bg:#fdf5f2;--surface:#ffffff;--line:#efd3cc;--accent:#b93223;--accent-ink:#ffffff;--soft:#fbe1dc}
+:root[data-skin="lantern"][data-theme="dark"],:root[data-pick][data-skin="lantern"][data-theme="dark"]{--bg:#1a100f;--surface:#261715;--line:#4a2b26;--accent:#ff8a73;--accent-ink:#3a0d05;--soft:#45211b}
+:root[data-skin="ink"],:root[data-pick][data-skin="ink"]{--bg:#f4f2ea;--surface:#fffdf7;--line:#d9d4c4;--accent:#2a2a2a;--accent-ink:#ffffff;--soft:#e7e3d6}
+:root[data-skin="ink"][data-theme="dark"],:root[data-pick][data-skin="ink"][data-theme="dark"]{--bg:#111111;--surface:#1b1b1b;--line:#343434;--accent:#e8e3d3;--accent-ink:#1a1a1a;--soft:#2e2e2e}
+:root[data-skin="gold"],:root[data-pick][data-skin="gold"]{--bg:#fbf6e7;--surface:#fffdf6;--line:#eadcae;--accent:#8f6200;--accent-ink:#ffffff;--soft:#f6e7bd}
+:root[data-skin="gold"][data-theme="dark"],:root[data-pick][data-skin="gold"][data-theme="dark"]{--bg:#16130b;--surface:#211c11;--line:#463a1c;--accent:#f2c14e;--accent-ink:#3a2a00;--soft:#3d3113}
+:root[data-skin="plum"],:root[data-pick][data-skin="plum"]{--bg:#faf3fa;--surface:#ffffff;--line:#e6cfe7;--accent:#873787;--accent-ink:#ffffff;--soft:#f1ddf1}
+:root[data-skin="plum"][data-theme="dark"],:root[data-pick][data-skin="plum"][data-theme="dark"]{--bg:#160e17;--surface:#221622;--line:#442b45;--accent:#dd9be0;--accent-ink:#3a0f3c;--soft:#3f2140}
 
 /* --- фоны (покупаются за очки): слой под всем содержимым --- */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease}

@@ -48,6 +48,8 @@ const SKINS=[
   {id:'ink',t:'Тушь и рисовая бумага',zh:'墨',p:350,sw:['#2a2a2a','#f4f2ea','#1b1b1b','#e8e3d3']},
   {id:'gold',t:'Императорское золото',zh:'金',p:500,sw:['#8f6200','#f6e7bd','#211c11','#f2c14e']},
   {id:'plum',t:'Цветущая слива',zh:'梅',p:400,sw:['#873787','#f1ddf1','#221622','#dd9be0']}];
+const PSKINS=[{id:'',t:'Роза',zh:'粉',sw:['#fdeaf2','#d22d6a','#2a1721','#ff8ab5']},{id:'lavender',t:'Лаванда',zh:'紫',sw:['#e7dcfb','#7a4fd0','#1f172e','#b99bf5']},
+  {id:'peach',t:'Персик',zh:'桃',sw:['#ffe1cd','#e0602b','#2a1b13','#ffa477']},{id:'mint',t:'Мята',zh:'绿',sw:['#d2f4ea','#12927a','#132421','#6fe0c4']},{id:'sky',t:'Небо',zh:'天',sw:['#d5ebfb','#2385d6','#13202c','#7cc0f7']}];
 const BGS=[
   {id:'waves',t:'Морские волны',zh:'海',p:200},
   {id:'lattice',t:'Оконная решётка',zh:'窗',p:200},
@@ -64,7 +66,7 @@ const FXS=[
 function applyLook(){
   const r=document.documentElement;
   const set=(k,v)=>{if(v)r.setAttribute(k,v);else r.removeAttribute(k)};
-  set('data-skin',state.skin);set('data-bg',state.bg);set('data-bighz',state.bigHz?'1':'');
+  set('data-skin',state.skin);set('data-pskin',state.pskin);set('data-bg',state.bg);set('data-bighz',state.bigHz?'1':'');
 }
 function fxBurst(kind){
   if(!kind||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate)return;
@@ -295,7 +297,9 @@ function vRewards(tab){
       ${own?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="${kind}" data-id="${x.id}">${on?'Снять':'Применить'}</button>`
         :`<button class="btn" data-g="buy" data-kind="${kind}" data-id="${x.id}" ${state.coins>=x.p?'':'disabled'}><span class="price">${COIN} ${x.p}</span></button>`}
       ${kind==='fx'?`<button class="btn ghost" data-g="fxtry" data-id="${x.id}">Показать</button>`:''}</div>`};
-  const shop=`<p class="muted" style="margin:0">Монеты начисляются вместе с очками: за верные ответы, уровни и достижения. Купленное остаётся навсегда и переносится вместе с прогрессом. В пикми режиме цвета остаются розовыми, фон и эффекты работают.</p>
+  const shop=`<p class="muted" style="margin:0">Монеты начисляются вместе с очками: за верные ответы, уровни и достижения. Купленное остаётся навсегда и переносится вместе с прогрессом.</p>
+    ${UI.pick?`<h3>Палитры пикми режима · бесплатно</h3><div class="shopgrid">${PSKINS.map(x=>{const on=!state.skin&&(state.pskin||'')===x.id;return `<div class="sitem${on?' on':''}"><div class="sprev sk"><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div><b>${esc(x.t)}</b><button class="btn${on?'':' primary'}" data-g="pskin" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбрана':'Применить'}</button></div>`}).join('')}</div>
+    <p class="muted small" style="margin:0">В пикми режиме сердечки идут по умолчанию. Если выбрать эффект ниже, он заменит сердечки, а дождь из сердечек за серию из 10 верных ответов останется.</p>`:''}
     <h3>Цветовые палитры</h3><div class="shopgrid">${SKINS.map(x=>item(x,'skin')).join('')}</div>
     <h3>Фоны</h3><div class="shopgrid">${BGS.map(x=>item(x,'bg')).join('')}</div>
     <h3>Эффекты за верный ответ</h3><div class="shopgrid">${FXS.map(x=>item(x,'fx')).join('')}</div>`;
@@ -320,6 +324,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;
   if(g==='cont'){contPlan().go();return}
   if(g==='rewards'){go('rewards');return}
+  if(g==='look'){rwTab='shop';go('rewards');return}
+  if(g==='pskin'){state.pskin=b.dataset.id;state.skin='';applyLook();save();vRewards();return}
   if(g==='home'){go('home');return}
   if(g==='tab'){vRewards(b.dataset.tab);return}
   if(g==='blitz'){go('blitz');return}
