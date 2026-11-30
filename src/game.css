@@ -130,7 +130,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .pmap .g1{fill:var(--good);opacity:.4}.pmap .g2{fill:var(--good);opacity:.7}
 .pmap .a1{fill:var(--accent);opacity:.75}.pmap .r1{fill:var(--bad);opacity:.72}.pmap .w1{fill:var(--warn);opacity:.65}
 .pmap .s1{fill:none;stroke:var(--muted);stroke-width:2;opacity:.5;stroke-linecap:round}
-.pmap .wt{fill:var(--accent);opacity:.2}
+.pmap .wt,.pmap .river{fill:#4f9fe0;opacity:.34}
+.pmap .bank{fill:none;stroke:#2f7dc0;stroke-width:1.6;opacity:.5;stroke-linecap:round}
+.pmap .wave{fill:none;stroke:#ffffff;stroke-width:1.6;stroke-linecap:round;opacity:.8;animation:mwave 2.6s ease-in-out infinite alternate}
+@keyframes mwave{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+.pmap .lily{fill:#4aa873;opacity:.85}
+.pmap .reed{fill:none;stroke:#4aa873;stroke-width:1.8;stroke-linecap:round;opacity:.8}
+.pmap .reedtop{fill:#8a5a2b;opacity:.85}
 .pmap .hill{fill:var(--good);opacity:.09}.pmap .hill2{fill:var(--accent);opacity:.06}
 .pmap .tf{fill:none;stroke:var(--good);stroke-width:1.6;stroke-linecap:round;opacity:.6}
 .pmap .tea{fill:none;stroke:var(--good);stroke-width:3;stroke-linecap:round;opacity:.65}
