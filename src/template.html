@@ -94,6 +94,7 @@ applyUI();
 .bkbox a,.dict a{color:var(--accent)}
 #view .dict .drow{cursor:pointer}
 #view .dict .drow:hover .hz{color:var(--accent)}
+.warnbtn{border-color:var(--bad)!important;color:var(--bad)!important}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.45;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -836,7 +837,7 @@ function vHome(){
   const more=q.length>0, examDue=examDueNow(more);
   let next='';
   if(t>MAXL){
-    next=`<div class="eyebrow">Готово</div><h2>Все загруженные слова пройдены</h2><p class="muted">Уровни HSK 4 и HSK 5 ещё не добавлены в словарь.</p>`;
+    next=`<div class="eyebrow">Готово</div><h2>Все загруженные слова пройдены</h2><p class="muted">Слова HSK 5 в уроки ещё не загружены. В словаре можно найти слова HSK 5–9 и добавить их в «Мои слова»: они попадут в уроки.</p>`;
     if(examDue)next=`<div class="eyebrow">Мини-экзамен</div><h2>Экзамен по ${pool.length} словам</h2><div class="row"><button class="btn primary big" data-act="exam">Начать экзамен</button></div>`;
   }else if(!state.scr[t]){
     const left=ALL.filter(w=>w.lv===t&&!state.st[w.hz]).length;
@@ -888,7 +889,7 @@ function vHome(){
   H.bksave=async()=>{const n=await backupFile();if(n)go('home');else document.getElementById('bkmsg').textContent='Не удалось сохранить файл. Воспользуйся кодом в настройках.'};
   H.bklater=()=>{state.bkNag=today();save();go('home')};
   view.innerHTML=`
-  ${pickGreet()}${bkInfo}${bkAsk}${bkNew}${rev}<div class="card next">${next}</div>${bk}${post}${gcard}${hrd}
+  ${pickGreet()}${bkInfo}${bkAsk}${rev}<div class="card next">${next}</div>${bkNew}${bk}${post}${gcard}${hrd}
   <div><div class="row" style="justify-content:space-between"><h3>Прогресс по уровням</h3><span class="muted small">Мой уровень: ${LVNAME[state.level]}</span></div></div>
   <div class="levels">${[1,2,3,4,5].map(lv).join('')}</div>
   ${progHTML()}
@@ -1039,6 +1040,7 @@ function runTasks(o){
   function next(){
     if(pos>=items.length){o.onDone(res,sres,log);return}
     const it=items[pos];
+    window.__it=it; // для автоматических проверок
     const head=`<div class="row" style="justify-content:space-between"><div class="eyebrow">${esc(o.title)}</div><div class="row"><span class="muted small">${done} из ${total}</span><button class="btn ghost" data-act="quit" style="min-height:40px;padding:8px 14px">Выйти</button></div></div><div class="prog"><i style="--from:${lastPct}%;width:${100*done/total}%"></i></div>`;
     lastPct=100*done/total;
     ({mc,build,typed,stype,listen,pairs,gap})[it.type](it,head);
@@ -1057,7 +1059,10 @@ function runTasks(o){
     view.querySelector('.task').appendChild(fb);fb.querySelector('[data-act="next"]').focus({preventScroll:true});fb.scrollIntoView({block:'nearest'});
   }
   H.next=()=>{pos++;next()};
-  H.quit=()=>o.onQuit();
+  // выход из начатого задания: второе нажатие подтверждает, чтобы не потерять прогресс случайно
+  let quitArm=0;
+  H.quit=b=>{if(pos===0&&!log.length||Date.now()-quitArm<4000){o.onQuit();return}
+    quitArm=Date.now();const t=b.textContent;b.textContent='Точно выйти?';b.classList.add('warnbtn');setTimeout(()=>{if(b.isConnected){b.textContent=t;b.classList.remove('warnbtn')}},4000)};
   function listen(it,head){
     const w=it.w,opts=shuffle([w].concat(distract(w,3)));
     view.innerHTML=`${head}<div class="card task"><div class="prompt"><div class="muted small">Послушай и выбери перевод</div><button class="playbtn" data-act="play">Слушать</button></div>
