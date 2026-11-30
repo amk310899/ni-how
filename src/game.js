@@ -180,21 +180,27 @@ function weekHTML(){
 function weekCard(){if(dow(today())!==6)return '';return `<div class="card side"><div class="eyebrow">Итоги недели</div><h3>Как прошла неделя</h3>${weekHTML()}</div>`}
 
 /* ---------- карта пути ---------- */
-const PANDA=`<circle cx="24" cy="27" r="12.5" fill="#33302e"/><circle cx="76" cy="27" r="12.5" fill="#33302e"/><circle cx="24" cy="28" r="6" fill="#57514d"/><circle cx="76" cy="28" r="6" fill="#57514d"/>
-<ellipse cx="50" cy="56" rx="38" ry="33" fill="#fffdf9" stroke="#33302e" stroke-width="1.8"/>
-<ellipse cx="34" cy="56" rx="8.6" ry="10.4" fill="#33302e" transform="rotate(-28 34 56)"/><ellipse cx="66" cy="56" rx="8.6" ry="10.4" fill="#33302e" transform="rotate(28 66 56)"/>
-<g class="peye"><circle cx="35.6" cy="54.2" r="2.5" fill="#fff"/><circle cx="64.4" cy="54.2" r="2.5" fill="#fff"/><circle cx="33" cy="58" r="1.1" fill="#fff" opacity=".85"/><circle cx="67" cy="58" r="1.1" fill="#fff" opacity=".85"/></g>
-<ellipse cx="50" cy="66" rx="3.4" ry="2.3" fill="#33302e"/><path d="M50 68.3q-2.8 3.6-6 1.4M50 68.3q2.8 3.6 6 1.4" fill="none" stroke="#33302e" stroke-width="1.6" stroke-linecap="round"/>
-<ellipse cx="24" cy="68" rx="5.5" ry="3.8" fill="#f9a8b9" opacity=".7"/><ellipse cx="76" cy="68" rx="5.5" ry="3.8" fill="#f9a8b9" opacity=".7"/>`;
-// панда-путник: стоит на текущей остановке с бамбуковой веткой
-const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x} ${y})">
-  <ellipse cx="0" cy="34" rx="18" ry="3.5" fill="#000" opacity=".14"/>
-  <path d="M19 2v30" stroke="#4aa873" stroke-width="2.6" stroke-linecap="round"/><path d="M19 6q8-7 13-2q-8 2-13 2zM19 14q-7-6-11-2q6 2 11 2zM19 3q3-9 9-9q-2 7-9 9z" fill="#4aa873"/>
-  <ellipse cx="-8" cy="30" rx="7" ry="4.6" fill="#33302e"/><ellipse cx="8" cy="30" rx="7" ry="4.6" fill="#33302e"/>
-  <ellipse cx="0" cy="19" rx="15" ry="13.5" fill="#fffdf9" stroke="#33302e" stroke-width="1.4"/>
-  <ellipse cx="-14" cy="17" rx="5" ry="7" fill="#33302e" transform="rotate(18 -14 17)"/><ellipse cx="14.5" cy="15" rx="5" ry="7" fill="#33302e" transform="rotate(-30 14.5 15)"/>
-  <ellipse cx="0" cy="22" rx="7" ry="6" fill="#fff" opacity=".9"/>
-  <g transform="translate(-21 -33) scale(.42)">${PANDA}</g></g></g>`;
+const PANDA=`<defs><radialGradient id="pdH" cx=".5" cy=".38" r=".68"><stop offset=".58" stop-color="#ffffff"/><stop offset="1" stop-color="#e3ded7"/></radialGradient><radialGradient id="pdB" cx=".5" cy=".3" r=".75"><stop offset=".5" stop-color="#fcfbf9"/><stop offset="1" stop-color="#d9d3cb"/></radialGradient><linearGradient id="pdK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3835"/><stop offset="1" stop-color="#1e1b19"/></linearGradient></defs>
+<ellipse cx="60" cy="124" rx="40" ry="4.5" fill="#000" opacity=".14"/>
+<ellipse cx="33" cy="109" rx="17.5" ry="13" fill="url(#pdK)" transform="rotate(-18 33 109)"/><ellipse cx="87" cy="109" rx="17.5" ry="13" fill="url(#pdK)" transform="rotate(18 87 109)"/>
+<ellipse cx="25.5" cy="113.5" rx="6.2" ry="5" fill="#6d645e"/><circle cx="19" cy="107" r="2.1" fill="#6d645e"/><circle cx="24" cy="104.6" r="2.1" fill="#6d645e"/><circle cx="29.6" cy="105" r="2.1" fill="#6d645e"/>
+<ellipse cx="94.5" cy="113.5" rx="6.2" ry="5" fill="#6d645e"/><circle cx="101" cy="107" r="2.1" fill="#6d645e"/><circle cx="96" cy="104.6" r="2.1" fill="#6d645e"/><circle cx="90.4" cy="105" r="2.1" fill="#6d645e"/>
+<ellipse cx="60" cy="90" rx="33" ry="30" fill="url(#pdB)"/>
+<path d="M26 80Q60 58 94 80Q98 94 88 105Q81 110 77 101Q80 88 60 84Q40 88 43 101Q39 110 32 105Q22 94 26 80Z" fill="url(#pdK)"/>
+<ellipse cx="60" cy="101" rx="15" ry="12.5" fill="#fff" opacity=".55"/>
+<path d="M85 114L99 56" stroke="#5aa868" stroke-width="4.2" stroke-linecap="round"/><path d="M88.3 100l4 1M91.3 87.5l4 1M94.3 75l4 1" stroke="#3f8650" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M99 57q3-14 14-16q-1 11-14 16zM98.5 61q11-7 19-1q-9 5-19 1zM96 72q10-3 15 4q-9 2-15-4z" fill="#6cbd79"/><path d="M99 57q7-9 13-15M98.5 61q10-2 18-.5" stroke="#3f8650" stroke-width=".8" fill="none"/>
+<ellipse cx="86.5" cy="100" rx="7.5" ry="6.4" fill="#2a2623"/>
+<circle cx="34.5" cy="22.5" r="11.5" fill="url(#pdK)"/><circle cx="85.5" cy="22.5" r="11.5" fill="url(#pdK)"/><circle cx="34.5" cy="23.5" r="5.2" fill="#544c47"/><circle cx="85.5" cy="23.5" r="5.2" fill="#544c47"/>
+<ellipse cx="60" cy="46" rx="33.5" ry="28.5" fill="url(#pdH)" stroke="#cfc8bf" stroke-width=".8"/>
+<ellipse cx="46.2" cy="47" rx="7" ry="9.6" fill="#27231f" transform="rotate(32 46.2 47)"/><ellipse cx="73.8" cy="47" rx="7" ry="9.6" fill="#27231f" transform="rotate(-32 73.8 47)"/>
+<g class="peye"><circle cx="47.6" cy="45.6" r="2.8" fill="#0d0a09" stroke="#7a6e66" stroke-width=".7"/><circle cx="72.4" cy="45.6" r="2.8" fill="#0d0a09" stroke="#7a6e66" stroke-width=".7"/><circle cx="48.6" cy="44.6" r="1" fill="#fff"/><circle cx="73.4" cy="44.6" r="1" fill="#fff"/></g>
+<ellipse cx="60" cy="58" rx="11.5" ry="8.6" fill="#fff"/>
+<path d="M55.4 53.6q4.6-2.3 9.2 0q.6 3.5-4.6 4.7q-5.2-1.2-4.6-4.7z" fill="#1f1c1a"/><ellipse cx="59" cy="54.3" rx="1.7" ry=".7" fill="#fff" opacity=".35"/>
+<path d="M60 58.3v2.3M60 60.6q-3.2 3.4-6.4.9M60 60.6q3.2 3.4 6.4.9" fill="none" stroke="#3a3532" stroke-width="1.3" stroke-linecap="round"/>
+<ellipse cx="39.5" cy="58.5" rx="4.6" ry="2.6" fill="#f4a6b4" opacity=".38"/><ellipse cx="80.5" cy="58.5" rx="4.6" ry="2.6" fill="#f4a6b4" opacity=".38"/>`;
+// панда-путник сидит над текущей остановкой
+const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x-27} ${y}) scale(.45)">${PANDA}</g></g>`;
 function mapHTML(T,ths){
   const W=360,dy=104,top=170,n=ths.length,Hh=top+n*dy+170;
   const info=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length;return {c,n:ws.length,dn,full:dn===ws.length}});
@@ -269,7 +275,7 @@ function mapHTML(T,ths){
       ${x.full?`<path d="M${cx-9} ${cy}l6 7 12-14" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="mflag"><path class="s1" d="M${cx+17} ${cy-16}v-20"/><path class="r1" style="opacity:.9" d="M${cx+17} ${cy-36}l14 6-14 6z"/></g>`:`<text class="num" x="${cx}" y="${cy}">${i+1}</text>`}
       ${L.map((s,k)=>`<text class="lab" x="${tx}" y="${cy-(L.length>1?8:0)+k*16}" text-anchor="${left?'start':'end'}">${esc(s)}</text>`).join('')}
       <text class="sub" x="${tx}" y="${cy+(L.length>1?24:16)}" text-anchor="${left?'start':'end'}">${x.dn} из ${x.n} слов</text></g>`}).join('');
-  const done=cur>=n,tr=done?pandaWalker(endX+48,endY-30):pandaWalker(X(cur),Y(cur)-60);
+  const done=cur>=n,tr=done?pandaWalker(endX+56,endY-22):pandaWalker(X(cur),Y(cur)-80);
   return `<div class="pmap"><svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Карта тем">
     <g class="deco">${sky}${land}</g>
     <text class="tzh" x="180" y="${top-112}">路</text><text class="title" x="180" y="${top-92}">Путь по темам ${LVNAME[T]}</text>
