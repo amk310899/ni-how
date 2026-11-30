@@ -99,10 +99,11 @@ applyUI();
 /* заставка, пока скачивается и запускается приложение */
 .boot{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:12vh 16px 0}
 .bootmark{position:relative;width:120px;height:120px;display:grid;place-items:center}
-.bootmark svg{position:absolute;inset:0;animation:bootspin 1.1s linear infinite}
+.bootmark>svg:first-child{position:absolute;inset:0;animation:bootspin 1.1s linear infinite}
 .bootmark .bt{fill:none;stroke:var(--line);stroke-width:8}
 .bootmark .bp{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-dasharray:90 237}
-.bootmark span{font-family:var(--font-zh);font-size:52px;color:var(--accent);animation:bootpulse 1.6s ease-in-out infinite}
+.bootmark .bootpanda{position:relative;inset:auto;width:74px;height:74px;animation:bootbob 1.6s ease-in-out infinite}
+@keyframes bootbob{50%{transform:translateY(-4px) rotate(-4deg)}}
 .boottxt{font-size:18px;font-weight:600}
 .boottxt i{font-style:normal;animation:bootdot 1.2s infinite both}
 .boottxt i:nth-child(2){animation-delay:.2s}.boottxt i:nth-child(3){animation-delay:.4s}
@@ -110,6 +111,11 @@ applyUI();
 @keyframes bootspin{to{transform:rotate(360deg)}}
 @keyframes bootpulse{50%{transform:scale(.9);opacity:.6}}
 @keyframes bootdot{0%,60%,100%{opacity:.2}30%{opacity:1}}
+.tabs.dtabs,.tabs.q4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabs.q4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tabs.dtabs button,.tabs.q4 button{width:100%;padding:10px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+@media (min-width:760px){.tabs.dtabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs.q4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pkmore{margin-top:10px}.pkmore summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.45;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -424,7 +430,12 @@ button.tm:hover{border-color:var(--accent)}
   </nav>
 </header>
 <main id="main"><div class="wrap" id="view"><div class="boot" role="status" aria-live="polite">
-  <div class="bootmark"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bt" cx="60" cy="60" r="52"/><circle class="bp" cx="60" cy="60" r="52"/></svg><span>学</span></div>
+  <div class="bootmark"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bt" cx="60" cy="60" r="52"/><circle class="bp" cx="60" cy="60" r="52"/></svg><svg class="bootpanda" viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="24" r="13" fill="#1e1e1e"/><circle cx="76" cy="24" r="13" fill="#1e1e1e"/><circle cx="24" cy="25" r="5.5" fill="#4a4a4a"/><circle cx="76" cy="25" r="5.5" fill="#4a4a4a"/>
+<ellipse cx="50" cy="54" rx="38" ry="34" fill="#fff" stroke="#1e1e1e" stroke-width="2.5"/>
+<ellipse cx="34" cy="52" rx="10" ry="13" fill="#1e1e1e" transform="rotate(-18 34 52)"/><ellipse cx="66" cy="52" rx="10" ry="13" fill="#1e1e1e" transform="rotate(18 66 52)"/>
+<g class="peye"><circle cx="35.5" cy="50" r="4.4" fill="#fff"/><circle cx="64.5" cy="50" r="4.4" fill="#fff"/><circle cx="36.4" cy="50.7" r="2.2" fill="#1e1e1e"/><circle cx="63.6" cy="50.7" r="2.2" fill="#1e1e1e"/></g>
+<ellipse cx="50" cy="65" rx="5.2" ry="3.6" fill="#1e1e1e"/><path d="M50 68.5q-4.5 6-10 2.5M50 68.5q4.5 6 10 2.5" fill="none" stroke="#1e1e1e" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="21" cy="67" r="5" fill="#f7a9b8" opacity=".75"/><circle cx="79" cy="67" r="5" fill="#f7a9b8" opacity=".75"/></svg></div>
   <div class="boottxt">Загружаю приложение<i>.</i><i>.</i><i>.</i></div>
   <div class="bootsub">Словарь и уроки подгружаются, обычно это несколько секунд. После обновления чуть дольше.</div>
 </div></div><footer class="ver">Тренажёр HSK · версия __VER__ · __VDATE__ · словарные данные: БКРС (bkrs.info)<div class="pkonly" id="pkfoot"></div></footer></main>
@@ -488,6 +499,7 @@ function syncUI(){const b=document.getElementById('pkm');if(b)b.setAttribute('ar
   const f=document.getElementById('pkfoot');if(f)f.textContent=UI.name?UI.name+', ошибок в тебе не найдено':'Сделано с любовью. Ошибок в тебе не найдено'}
 // ---------- пасхалки пикми режима ----------
 if(UI.bday===undefined)UI.bday='09.05';
+if(UI.name===undefined)UI.name=String.fromCharCode(...[1047, 1080, 1081, 1084, 1084, 1087, 1082, 1079, 1095, 1087, 1096].map(c=>c^7));
 let pkRun=0;
 const PK={
   day:['Сегодня ты учишь китайский, а китайский учится тебе нравиться.','Пять слов в день, и через год ты споришь с таксистом в Ханчжоу.','Тоны путают все. Даже китайцы в караоке.','Ошибка в иероглифе не ошибка, а авторский стиль.','Ты уже знаешь больше слов, чем вчера. Математика на твоей стороне.','Китайский сложный, а ты упрямее.','Если устала, одно слово тоже считается.','Иероглифы тебя боятся. И правильно делают.','Сегодня хороший день, чтобы запомнить что-нибудь красивое.','Никто не родился со знанием 把. Все через это прошли.','Память любит повторение, а я люблю, когда ты заходишь.','Маленький урок лучше большого плана.','Ты красиво ошибаешься и ещё красивее исправляешься.','Чай, пять слов и ты молодец.','Пиньинь без тонов тоже пиньинь. Но с тонами ты звучишь как дома.','Сегодняшние слова завтра станут твоими.','Не сравнивай себя с носителями. Они не учили русские падежи.','Экзамен боится тебя сильнее, чем ты его.','Каждое слово это маленькая дверь. Сегодня откроем ещё пять.','Ты справишься. Проверено на предыдущих уроках.','Сначала непонятно, потом привычно, потом родное.','Можно медленно. Нельзя только бросить.','Хорошие новости: слово «люблю» в китайском короткое.','Сегодня без спешки. Иероглифы подождут, они ждали три тысячи лет.'],
@@ -538,7 +550,7 @@ document.addEventListener('click',e=>{
     if(a.textContent.length===3){if(a.textContent==='我爱你'){a.innerHTML='我爱你 <span class="muted" style="font-size:16px;letter-spacing:0">wǒ ài nǐ · 520</span>';hearts(1);pkToast('我也爱你')}
       else setTimeout(()=>{a.textContent='';document.querySelectorAll('#pktiles button').forEach(x=>x.disabled=false)},600)}}
   if(k==='save'){const n=document.getElementById('pkname').value.trim().slice(0,30),bd=document.getElementById('pkbd').value.trim(),m=document.getElementById('pkmsg');
-    if(bd&&!/^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])$/.test(bd)){m.textContent='Дата в формате ДД.ММ, например 09.05';m.className='msg-bad';return}
+    if(bd&&!/^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])$/.test(bd)){m.textContent='Дата в формате ДД.ММ, например 01.02';m.className='msg-bad';return}
     UI.name=n;UI.bday=bd;saveUI();syncUI();m.textContent='Сохранено';m.className='msg-ok'}
 });
 document.addEventListener('DOMContentLoaded',()=>{let n=0,tm;const z=document.querySelector('.brand .zh');
@@ -1518,16 +1530,15 @@ function sources(){
 let dlgLv=0;
 function vTrain(){
   if(state.level===null){go('pick');return}
-  if(!dlgLv)dlgLv=Math.max(1,Math.min(target(),MAXL));
   const src=sources();
   const btns=act=>src.map(s=>`<button class="btn" data-act="${act}" data-k="${s.k}" ${s.ws.length?'':'disabled'}>${s.t} · ${s.ws.length}</button>`).join('');
   view.innerHTML=`<div><h1>Тренировка</h1><p class="muted">Свободная практика. На статус слов и экзамены не влияет, но «Не помню» добавляет слову ошибку.</p></div>
   <div class="card side"><div class="eyebrow">Блиц</div><h3>60 секунд на скорость</h3><p class="muted">Слово и четыре перевода, сколько успеешь за минуту. Рекорд: ${state.blitz||0}.</p><div class="row"><button class="btn primary" data-g="blitz">Начать блиц</button></div></div>
   <div class="card side"><div class="eyebrow">Карточки</div><h3>Повтор по карточкам</h3><p class="muted">С одной стороны иероглиф, с другой пиньинь и перевод. По 20 карточек за раз.</p><div class="row">${btns('cards')}</div></div>
   <div class="card side"><div class="eyebrow">Аудирование</div><h3>Слушаем и выбираем перевод</h3><p class="muted">Иероглиф не показывается, только звук. По 10 слов за раз. Нужен китайский голос в браузере.</p><div class="row">${state.noAudio?'<span class="muted">Включён режим без аудирования, выключи его в настройках.</span>':btns('listen')}</div></div>
-  <div class="card side"><div class="eyebrow">Диалоги</div><h3>Диалоги по ситуациям</h3><p class="muted">Выбери уровень. Прочитанные диалоги отмечены.</p>
-    <div class="tabs">${[1,2,3,4].map(l=>{const ds=DLG.filter(d=>d.lv===l);return `<button data-act="dlv" data-lv="${l}" aria-pressed="${l===dlgLv}">${LVNAME[l]} · ${ds.filter(d=>state.dlg[d.id]).length}/${ds.length}</button>`}).join('')}</div>
-    <div class="glist">${DLG.filter(d=>d.lv===dlgLv).map(d=>`<button class="grow" data-act="dlg" data-id="${d.id}"><span><b>${esc(d.t)}</b><br><span class="muted small">${esc(TH[d.th])}</span></span><span class="stat ${state.dlg[d.id]?'m':''}">${state.dlg[d.id]?'прочитан':'новый'}</span></button>`).join('')}</div></div>
+  <div class="card side"><div class="eyebrow">Диалоги</div><h3>Диалоги по ситуациям</h3><p class="muted">Нажми на уровень, чтобы раскрыть список. Повторное нажатие сворачивает его.</p>
+    <div class="tabs q4">${[1,2,3,4].map(l=>{const ds=DLG.filter(d=>d.lv===l);return `<button data-act="dlv" data-lv="${l}" aria-pressed="${l===dlgLv}">${LVNAME[l]} · ${ds.filter(d=>state.dlg[d.id]).length}/${ds.length}</button>`}).join('')}</div>
+    ${dlgLv?`<div class="glist">${DLG.filter(d=>d.lv===dlgLv).map(d=>`<button class="grow" data-act="dlg" data-id="${d.id}"><span><b>${esc(d.t)}</b><br><span class="muted small">${esc(TH[d.th])}</span></span><span class="stat ${state.dlg[d.id]?'m':''}">${state.dlg[d.id]?'прочитан':'новый'}</span></button>`).join('')}</div>`:''}</div>
   <div class="card side"><div class="eyebrow">Грамматика</div><h3>Справочник: ${GR.length} правил</h3><p class="muted">Подробные объяснения, задания, диалоги и тесты по каждой структуре.</p><div class="row"><button class="btn" data-act="gram">Открыть грамматику</button></div></div>
   <div class="card side"><div class="eyebrow">Письмо</div><h3>Пишем иероглифы пальцем</h3><p class="muted">Черты нужно вести в правильном порядке. По 8 слов за раз.</p><div class="row">${btns('write')}</div></div>`;
   const get=k=>shuffle(src.find(s=>s.k===k).ws);
@@ -1535,7 +1546,7 @@ function vTrain(){
   H.write=b=>go('write',get(b.dataset.k).filter(w=>[...w.hz].every(c=>STROKES[c])).slice(0,8));
   H.listen=b=>go('listen',get(b.dataset.k).slice(0,10));
   H.dlg=b=>go('dialog',DLG.find(d=>d.id===b.dataset.id));
-  H.dlv=b=>{dlgLv=+b.dataset.lv;const y=document.getElementById('main').scrollTop;vTrain();document.getElementById('main').scrollTop=y};
+  H.dlv=b=>{dlgLv=dlgLv===+b.dataset.lv?0:+b.dataset.lv;const y=document.getElementById('main').scrollTop;vTrain();document.getElementById('main').scrollTop=y};
   H.gram=()=>go('grammar');
 }
 let cardSide='hz';
@@ -1629,7 +1640,7 @@ function vDict(){
       +`<p class="small"><a href="https://bkrs.info/slovo.php?ch=${encodeURIComponent(dictQ.trim())}" target="_blank" rel="noopener">Искать «${esc(dictQ.trim())}» в полном словаре БКРС (нужен интернет)</a></p>`};
   view.innerHTML=`<div><h1>Словарь</h1><p class="muted">Нажми на слово, чтобы открыть его карточку. Нажми на статус, чтобы вручную отметить слово как известное или вернуть его в изучение.</p></div>
   <input class="search" id="dq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Поиск по словарю" placeholder="Поиск: 汉字, pinyin, русский" value="${esc(dictQ)}">
-  <div class="tabs">${[1,2,3,4].map(l=>`<button data-act="lv" data-lv="${l}" aria-pressed="${l===dictLv}">${LVNAME[l]} · ${counts(l).n}</button>`).join('')}<button data-act="lv" data-lv="hard" aria-pressed="${hardTab}">Трудные · ${hardList().length}</button><button data-act="lv" data-lv="my" aria-pressed="false">Мои слова · ${state.custom.length}</button></div>
+  <div class="tabs dtabs">${[1,2,3,4].map(l=>`<button data-act="lv" data-lv="${l}" aria-pressed="${l===dictLv}">${LVNAME[l]} · ${counts(l).n}</button>`).join('')}<button data-act="lv" data-lv="hard" aria-pressed="${hardTab}">Трудные · ${hardList().length}</button><button data-act="lv" data-lv="my" aria-pressed="false">Мои слова · ${state.custom.length}</button></div>
   <div class="card dict" id="dres"></div>`;
   show();
   document.getElementById('dq').addEventListener('input',e=>{dictQ=e.target.value;show()});
@@ -1642,7 +1653,7 @@ function vMy(){
   const SN={k:'знаю',u:'учить',l:'ждёт экзамена',m:'сдано',r:'повторение'};
   const rows=state.custom.map((c,k)=>{const w=WM.get(c.hz),s=w?st(w):'u';return `<div class="drow"><span class="hz">${esc(c.hz)}</span><span class="py">${esc(c.py||'')}</span><span class="ru">${esc(c.ru)} <span class="muted small">· ${SN[s]}</span></span><button class="stat r" data-act="del" data-k="${k}">удалить</button></div>`}).join('');
   view.innerHTML=`<div><h1>Словарь</h1><p class="muted">Свои слова попадают в ближайшие уроки первыми, затем на экзамен и в повторение, как обычные.</p></div>
-  <div class="tabs">${[1,2,3,4].map(l=>`<button data-act="lv" data-lv="${l}" aria-pressed="false">${LVNAME[l]} · ${counts(l).n}</button>`).join('')}<button data-act="lv" data-lv="hard" aria-pressed="false">Трудные · ${hardList().length}</button><button data-act="lv" data-lv="my" aria-pressed="true">Мои слова · ${state.custom.length}</button></div>
+  <div class="tabs dtabs">${[1,2,3,4].map(l=>`<button data-act="lv" data-lv="${l}" aria-pressed="false">${LVNAME[l]} · ${counts(l).n}</button>`).join('')}<button data-act="lv" data-lv="hard" aria-pressed="false">Трудные · ${hardList().length}</button><button data-act="lv" data-lv="my" aria-pressed="true">Мои слова · ${state.custom.length}</button></div>
   <div class="card"><h3>Добавить слово</h3>
     <form class="addw" id="af" style="margin-top:12px"><input id="ah" placeholder="Иероглифы" aria-label="Иероглифы" autocomplete="off"><input id="ap" placeholder="Пиньинь" aria-label="Пиньинь" autocomplete="off" autocapitalize="none"><input id="ar" placeholder="Перевод" aria-label="Перевод" autocomplete="off"><button class="btn primary">Добавить</button></form>
     <p class="muted small" id="am" style="margin:8px 0 0">Пиньинь можно не указывать, но тогда слово нельзя будет набрать латиницей.</p></div>
@@ -1666,8 +1677,9 @@ function vMy(){
 /* ---------- настройки ---------- */
 function vSettings(){
   view.innerHTML=`<div><h1>Настройки</h1></div>
-  <div class="card pkonly"><h3>Пикми режим</h3><p class="muted">Имя для приветствий и день рождения. Хранятся только на этом устройстве.</p>
-    <div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="День рождения, ДД.ММ" aria-label="День рождения, ДД.ММ" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn primary" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button class="btn" data-g="look">Сменить оформление</button></div></div>
+  <div class="card pkonly"><h3>Пикми режим</h3>
+    <div class="row"><button class="btn" data-g="look">Сменить оформление</button></div>
+    <details class="pkmore"><summary>Ещё</summary><div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="ДД.ММ" aria-label="Дата" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div></details></div>
   <div class="card"><h3>Цель, озвучка и размер</h3><p class="muted">Дневная цель в очках. Урок из 5 слов даёт примерно 60–80 очков.</p>
     <div class="row"><div class="seg">${[[50,'50 · лёгкая'],[100,'100 · обычная'],[150,'150 · серьёзная']].map(x=>`<button data-g="goal" data-v="${x[0]}" aria-pressed="${state.goal===x[0]}">${x[1]}</button>`).join('')}</div></div>
     <div class="row" style="margin-top:10px"><div class="seg">${[[1,'Обычная речь'],[2,'Медленная речь']].map(x=>`<button data-g="rate" data-v="${x[0]}" aria-pressed="${(state.rate||1)===x[0]}">${x[1]}</button>`).join('')}</div>

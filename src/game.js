@@ -124,8 +124,10 @@ const ACH=[
 let achLock=false;
 function checkAch(){
   if(achLock)return;achLock=true;
+  let got=false;
   try{for(const a of ACH){if(state.ach[a.id])continue;let v=0;try{v=a.cur()}catch(e){}
-    if(v>=a.need){state.ach[a.id]=today();state.coins+=a.c;toast('Достижение: '+a.t+' · +'+a.c+' монет')}}}finally{achLock=false}
+    if(v>=a.need){state.ach[a.id]=today();state.coins+=a.c;got=true;toast('Достижение: '+a.t+' · +'+a.c+' монет')}}}finally{achLock=false}
+  if(got)save();
 }
 
 /* ---------- что делать дальше: одна кнопка ---------- */
@@ -178,49 +180,104 @@ function weekHTML(){
 function weekCard(){if(dow(today())!==6)return '';return `<div class="card side"><div class="eyebrow">Итоги недели</div><h3>Как прошла неделя</h3>${weekHTML()}</div>`}
 
 /* ---------- карта пути ---------- */
+const PANDA=`<circle cx="24" cy="24" r="13" fill="#1e1e1e"/><circle cx="76" cy="24" r="13" fill="#1e1e1e"/><circle cx="24" cy="25" r="5.5" fill="#4a4a4a"/><circle cx="76" cy="25" r="5.5" fill="#4a4a4a"/>
+<ellipse cx="50" cy="54" rx="38" ry="34" fill="#fff" stroke="#1e1e1e" stroke-width="2.5"/>
+<ellipse cx="34" cy="52" rx="10" ry="13" fill="#1e1e1e" transform="rotate(-18 34 52)"/><ellipse cx="66" cy="52" rx="10" ry="13" fill="#1e1e1e" transform="rotate(18 66 52)"/>
+<g class="peye"><circle cx="35.5" cy="50" r="4.4" fill="#fff"/><circle cx="64.5" cy="50" r="4.4" fill="#fff"/><circle cx="36.4" cy="50.7" r="2.2" fill="#1e1e1e"/><circle cx="63.6" cy="50.7" r="2.2" fill="#1e1e1e"/></g>
+<ellipse cx="50" cy="65" rx="5.2" ry="3.6" fill="#1e1e1e"/><path d="M50 68.5q-4.5 6-10 2.5M50 68.5q4.5 6 10 2.5" fill="none" stroke="#1e1e1e" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="21" cy="67" r="5" fill="#f7a9b8" opacity=".75"/><circle cx="79" cy="67" r="5" fill="#f7a9b8" opacity=".75"/>`;
+// панда-путник: стоит на текущей остановке с бамбуковым посохом
+const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x} ${y})">
+  <ellipse cx="0" cy="33" rx="17" ry="3.5" fill="#000" opacity=".18"/>
+  <path d="M17 -8v40" stroke="#3f9b6a" stroke-width="3" stroke-linecap="round"/><path d="M17 0q8-6 12-1q-7 1-12 1zM17 10q-8-5-12-1q7 1 12 1z" fill="#3f9b6a"/>
+  <ellipse cx="-7" cy="29" rx="6" ry="4.2" fill="#1e1e1e"/><ellipse cx="7" cy="29" rx="6" ry="4.2" fill="#1e1e1e"/>
+  <ellipse cx="0" cy="16" rx="13.5" ry="13" fill="#fff" stroke="#1e1e1e" stroke-width="1.6"/>
+  <ellipse cx="-12.5" cy="13" rx="4.6" ry="7.5" fill="#1e1e1e" transform="rotate(22 -12.5 13)"/><ellipse cx="13" cy="11" rx="4.6" ry="7.5" fill="#1e1e1e" transform="rotate(-38 13 11)"/>
+  <path d="M-10 4q10 6 20 0l1.5 4.5q-11.5 6 -23 0z" fill="#d4452f"/><path d="M6 8l5 9-6-2z" fill="#b93223"/>
+  <g transform="translate(-18 -29) scale(.36)">${PANDA}</g></g></g>`;
 function mapHTML(T,ths){
-  const W=360,dy=104,top=150,n=ths.length,Hh=top+n*dy+150;
+  const W=360,dy=104,top=170,n=ths.length,Hh=top+n*dy+170;
   const info=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length;return {c,n:ws.length,dn,full:dn===ws.length}});
   let cur=info.findIndex(x=>!x.full);if(cur<0)cur=n;
   const X=i=>180+(i%2?1:-1)*92,Y=i=>top+i*dy;
-  const seg=(i)=>`M${X(i)} ${Y(i)}C${X(i)} ${Y(i)+dy*.55} ${X(i+1)} ${Y(i+1)-dy*.55} ${X(i+1)} ${Y(i+1)}`;
-  const endX=180,endY=Y(n-1)+dy+10;
-  let road=`M180 ${top-70}C180 ${top-30} ${X(0)} ${top-40} ${X(0)} ${Y(0)}`;for(let i=0;i<n-1;i++)road+=seg(i).replace(/^M[\d. -]+/,'');
-  road+=`C${X(n-1)} ${Y(n-1)+dy*.55} ${endX} ${endY-50} ${endX} ${endY}`;
-  let walked='';if(cur>0){walked=`M180 ${top-70}C180 ${top-30} ${X(0)} ${top-40} ${X(0)} ${Y(0)}`;for(let i=0;i<Math.min(cur,n)-1;i++)walked+=seg(i).replace(/^M[\d. -]+/,'');if(cur>=n)walked+=`C${X(n-1)} ${Y(n-1)+dy*.55} ${endX} ${endY-50} ${endX} ${endY}`}
-  // декорации: рисуются у краёв между остановками
+  const rnd=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+T*17.3)*43758.5453;return v-Math.floor(v)};
+  const cut=s=>s.replace(/^M[\d. -]+/,'');
+  const seg=i=>`M${X(i)} ${Y(i)}C${X(i)} ${Y(i)+dy*.55} ${X(i+1)} ${Y(i+1)-dy*.55} ${X(i+1)} ${Y(i+1)}`;
+  const endX=180,endY=Y(n-1)+dy+10,head=`M180 ${top-74}C180 ${top-30} ${X(0)} ${top-40} ${X(0)} ${Y(0)}`,tail=`C${X(n-1)} ${Y(n-1)+dy*.55} ${endX} ${endY-50} ${endX} ${endY}`;
+  let road=head;for(let i=0;i<n-1;i++)road+=cut(seg(i));road+=tail;
+  let walked='';if(cur>0){walked=head;for(let i=0;i<Math.min(cur,n)-1;i++)walked+=cut(seg(i));if(cur>=n)walked+=tail}
+  const roadX=(i,f)=>X(i)+(X(i+1)-X(i))*(3*f*f-2*f*f*f);
+  // крупные декорации
   const D=[
-    (x,y)=>`<path class="d1" d="M${x-34} ${y+18}l22-38 14 20 12-16 20 34z"/><path class="d2" d="M${x-12} ${y-20}l-7 12 6-3 4 5 3-6z"/>`,
-    (x,y)=>`<path class="g1" d="M${x-16} ${y+16}l10-30 10 30zM${x+2} ${y+18}l8-24 8 24z"/><path class="s1" d="M${x-6} ${y+16}v8M${x+10} ${y+18}v6"/>`,
-    (x,y)=>`<path class="a1" d="M${x-20} ${y-2}q20-14 40 0l-4 3h-32zM${x-15} ${y-14}q15-12 30 0l-3 3h-24zM${x-10} ${y-25}q10-10 20 0l-2 3h-16z"/><path class="d2" d="M${x-13} ${y+1}h26v17h-26zM${x-9} ${y-11}h18v9h-18zM${x-5} ${y-22}h10v8h-10z"/><path class="s1" d="M${x} ${y-25}v-10"/>`,
-    (x,y)=>`<path class="s1" style="stroke:var(--good);opacity:.6;stroke-width:4" d="M${x-10} ${y+22}v-44M${x+6} ${y+22}v-34"/><path class="g2" d="M${x-10} ${y-14}q14-10 20-2q-12 0-20 2zM${x+6} ${y-6}q-14-8-20 0q12 0 20 0zM${x+6} ${y+4}q12-8 18-1q-10 0-18 1z"/>`,
-    (x,y)=>`<ellipse class="wt" cx="${x}" cy="${y+10}" rx="34" ry="11"/><path class="d2" d="M${x-12} ${y+8}h24l-5 6h-14z"/><path class="s1" d="M${x} ${y+8}v-16"/><path class="r1" d="M${x} ${y-8}l12 8h-12z"/>`,
-    (x,y)=>`<path class="r1" d="M${x-24} ${y-12}h48l-4 5h-40z"/><path class="d2" d="M${x-17} ${y-7}h4v26h-4zM${x+13} ${y-7}h4v26h-4z"/><path class="a1" d="M${x-20} ${y-3}h40v3h-40z"/>`,
-    (x,y)=>`<path class="s1" d="M${x-22} ${y-16}q22 10 44 0"/><ellipse class="r1" cx="${x-10}" cy="${y}" rx="7" ry="9"/><ellipse class="r1" cx="${x+10}" cy="${y+3}" rx="7" ry="9"/><path class="w1" d="M${x-12} ${y+9}h4v5h-4zM${x+8} ${y+12}h4v5h-4z"/>`,
-    (x,y)=>`<path class="s1" d="M${x-26} ${y-6}q6-8 12 0q6-8 12 0M${x+4} ${y-16}q5-7 10 0q5-7 10 0"/><path class="g1" d="M${x-30} ${y+20}q30-22 60 0z"/>`,
-    (x,y)=>`<path class="a1" d="M${x-22} ${y-4}q22-16 44 0l-5 4h-34z"/><path class="d2" d="M${x-15} ${y}h30v18h-30z"/><path class="w1" d="M${x-4} ${y+6}h8v12h-8z"/>`,
-    (x,y)=>`<ellipse class="wt" cx="${x}" cy="${y+12}" rx="36" ry="9"/><path class="s1" style="stroke-width:4" d="M${x-26} ${y+8}q26-26 52 0"/><path class="s1" d="M${x-14} ${y-1}v9M${x} ${y-5}v13M${x+14} ${y-1}v9"/>`];
-  const cloud=(x,y,s)=>`<path class="d1" transform="translate(${x} ${y}) scale(${s})" d="M0 12c0-9 14-10 16-2 4-10 22-7 20 4 10-2 12 11 2 12H4c-9 0-10-12-4-14z"/>`;
-  let deco=cloud(34,30,1.3)+cloud(250,56,1)+`<circle class="w1" cx="296" cy="40" r="20"/><path class="d1" d="M0 ${top-40}l40-46 30 28 36-50 44 44 34-30 40 46 36-40 50 40 50-30v56H0z"/>`;
-  for(let i=0;i<n;i++){const y=Y(i)+dy/2,a=D[(i*3+T)%D.length],b=D[(i*3+T+5)%D.length];
-    // сторона напротив остановки свободна на высоте остановки, обе стороны свободны посередине отрезка
-    deco+=a(i%2?40:320,Y(i)-6)+(i<n-1?b(i%2?318:42,y+4):'');if(i%4===1)deco+=cloud(i%2?110:190,y-8,.8)}
+    (x,y)=>`<path class="d1" d="M${x-36} ${y+20}l24-42 15 22 12-17 21 37z"/><path class="d2" d="M${x-12} ${y-22}l-8 14 7-4 4 6 4-7z"/><path class="tf" d="M${x-30} ${y+20}q-2-6-5-8M${x-30} ${y+20}q0-7 0-10M${x+26} ${y+20}q2-6 5-8"/>`,
+    (x,y)=>`<path class="g1" d="M${x-18} ${y+16}l11-32 11 32zM${x+1} ${y+18}l9-26 9 26z"/><path class="g2" d="M${x-14} ${y+4}l7-20 7 20zM${x+4} ${y+8}l6-16 6 16z"/><path class="s1" d="M${x-7} ${y+16}v8M${x+10} ${y+18}v6"/>`,
+    (x,y)=>`<path class="a1" d="M${x-22} ${y-2}q22-15 44 0l-5 3h-34zM${x-16} ${y-15}q16-13 32 0l-4 3h-24zM${x-10} ${y-27}q10-11 20 0l-3 3h-14z"/><path class="d2" d="M${x-14} ${y+1}h28v18h-28zM${x-10} ${y-12}h20v10h-20zM${x-5} ${y-24}h10v9h-10z"/><path class="w1" d="M${x-3} ${y+8}h6v11h-6z"/><path class="s1" d="M${x} ${y-27}v-10"/><circle class="r1" cx="${x}" cy="${y-38}" r="2.5"/>`,
+    (x,y)=>`<path class="s1" style="stroke:var(--good);opacity:.65;stroke-width:4.5" d="M${x-12} ${y+24}v-48M${x+4} ${y+24}v-38M${x+16} ${y+24}v-28"/><path class="s1" style="stroke:var(--surface);opacity:.8;stroke-width:1.2" d="M${x-15} ${y+6}h6M${x-15} ${y-8}h6M${x+1} ${y+8}h6M${x+1} ${y-4}h6M${x+13} ${y+10}h6"/><path class="g2" d="M${x-12} ${y-16}q15-11 22-2q-13 0-22 2zM${x+4} ${y-8}q-15-9-22 0q13 0 22 0zM${x+16} ${y}q13-9 19-1q-11 0-19 1zM${x+4} ${y+6}q13-8 18-1q-10 0-18 1z"/>`,
+    (x,y)=>`<ellipse class="wt" cx="${x}" cy="${y+10}" rx="36" ry="12"/><path class="shim" d="M${x-24} ${y+8}h48M${x-16} ${y+15}h32"/><g class="mbob"><path class="d2" d="M${x-13} ${y+6}h26l-6 7h-14z"/><path class="s1" d="M${x} ${y+6}v-18"/><path class="r1" d="M${x+1} ${y-11}l13 9h-13z"/></g>`,
+    (x,y)=>`<path class="r1" d="M${x-26} ${y-13}q26-7 52 0l-5 6h-42z"/><path class="d2" d="M${x-18} ${y-7}h5v28h-5zM${x+13} ${y-7}h5v28h-5z"/><path class="a1" d="M${x-21} ${y-2}h42v3.5h-42z"/><path class="w1" d="M${x-5} ${y-12}h10v5h-10z"/>`,
+    (x,y)=>`<path class="s1" d="M${x-24} ${y-18}q24 11 48 0"/><g class="msway"><path class="s1" d="M${x-11} ${y-13}v5"/><ellipse class="r1" cx="${x-11}" cy="${y+1}" rx="8" ry="10"/><path class="w1" d="M${x-14} ${y+11}h6v6h-6z"/></g><g class="msway" style="animation-delay:-1.4s"><path class="s1" d="M${x+11} ${y-12}v5"/><ellipse class="r1" cx="${x+11}" cy="${y+3}" rx="7" ry="9"/><path class="w1" d="M${x+8} ${y+12}h6v5h-6z"/></g>`,
+    (x,y)=>`<path class="g1" d="M${x-32} ${y+22}q32-24 64 0z"/><path class="tea" d="M${x-24} ${y+16}q24-14 48 0M${x-17} ${y+10}q17-9 34 0M${x-9} ${y+5}q9-5 18 0"/><circle class="f1" cx="${x-20}" cy="${y+19}" r="2"/><circle class="f2" cx="${x+14}" cy="${y+18}" r="2"/>`,
+    (x,y)=>`<path class="a1" d="M${x-24} ${y-4}q24-17 48 0l-6 4h-36z"/><path class="d2" d="M${x-16} ${y}h32v19h-32z"/><path class="w1" d="M${x-4} ${y+7}h8v12h-8zM${x-13} ${y+4}h6v6h-6zM${x+7} ${y+4}h6v6h-6z"/><path class="s1" d="M${x+16} ${y-10}q6-8 0-14"/>`,
+    (x,y)=>`<ellipse class="wt" cx="${x}" cy="${y+14}" rx="38" ry="10"/><path class="shim" d="M${x-26} ${y+14}h52"/><path class="s1" style="stroke-width:4.5" d="M${x-28} ${y+10}q28-28 56 0"/><path class="s1" d="M${x-16} ${y}v10M${x} ${y-4}v14M${x+16} ${y}v10"/>`,
+    (x,y)=>`<path class="d1" d="M${x-38} ${y+22}l38-58 38 58z"/><path class="d2" d="M${x} ${y-36}l-11 17 8-4 4 6 5-7 6 5z"/><path class="cloudw" d="M${x-30} ${y-2}q8-8 16-2q8-8 18 0q10-6 16 2q-25 6-50 0z"/>`,
+    (x,y)=>`<path class="r1" d="M${x-24} ${y-4}q24-26 48 0z"/><path class="s1" d="M${x} ${y-4}v24"/><path class="d2" d="M${x-16} ${y+10}h32v4h-32zM${x-13} ${y+14}h3v8h-3zM${x+10} ${y+14}h3v8h-3z"/><circle class="f2" cx="${x-8}" cy="${y+7}" r="3"/><circle class="f1" cx="${x+2}" cy="${y+7}" r="3"/><circle class="g2" cx="${x+11}" cy="${y+7}" r="3"/>`,
+    (x,y)=>`<path class="s1" d="M${x-4} ${y+22}v-12M${x+5} ${y+22}v-12"/><ellipse cx="${x}" cy="${y+4}" rx="13" ry="8" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/><path d="M${x+10} ${y}q8-14 2-22" fill="none" stroke="var(--muted)" stroke-width="3.2" stroke-linecap="round"/><circle class="r1" cx="${x+12}" cy="${y-23}" r="2.6"/><path class="d2" d="M${x-13} ${y+4}q-8 2-12 8q8 0 12-3z"/>`,
+    (x,y)=>`<g class="msway"><path class="s1" d="M${x} ${y-24}q-10 22 6 46"/><path class="r1" d="M${x} ${y-40}l12 16-12 12-12-12z"/><path class="w1" d="M${x} ${y-40}v28M${x-12} ${y-24}h24" style="fill:none;stroke:var(--warn);stroke-width:1.5"/></g>`,
+    (x,y)=>`<path class="d2" d="M${x-12} ${y-14}q12-9 24 0l-3 3h-18zM${x-7} ${y-11}h14v12h-14zM${x-10} ${y+1}h20v4h-20zM${x-4} ${y+5}h8v14h-8zM${x-11} ${y+19}h22v4h-22z"/><path class="w1" d="M${x-3.5} ${y-8}h7v7h-7z"/><path class="tf" d="M${x-18} ${y+23}q-2-6-5-8M${x-18} ${y+23}q0-7 0-10M${x+18} ${y+23}q2-6 5-8M${x+18} ${y+23}q0-7 0-10"/>`,
+    (x,y)=>`<path class="s1" style="stroke-width:3.5" d="M${x} ${y+22}q-4-18 2-30"/><circle class="blos" cx="${x-10}" cy="${y-10}" r="11"/><circle class="blos" cx="${x+8}" cy="${y-16}" r="13"/><circle class="blos" cx="${x+14}" cy="${y-2}" r="9"/><circle class="f1" cx="${x-16}" cy="${y+14}" r="1.8"/><circle class="f1" cx="${x+20}" cy="${y+18}" r="1.8"/><circle class="f1" cx="${x-4}" cy="${y+20}" r="1.8"/>`];
+  const cloud=(x,y,s,c)=>`<g class="mcl${c||''}"><path class="d1" transform="translate(${x} ${y}) scale(${s})" d="M0 12c0-9 14-10 16-2 4-10 22-7 20 4 10-2 12 11 2 12H4c-9 0-10-12-4-14z"/></g>`;
+  // небо: солнце с лучами, облака, птицы, дальние горы
+  let sky=`<defs><linearGradient id="mapsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--soft)"/><stop offset="1" style="stop-color:var(--soft);stop-opacity:0"/></linearGradient></defs>
+    <rect x="0" y="0" width="${W}" height="${top+60}" fill="url(#mapsky)"/>
+    <g class="mrays"><path class="w1" style="opacity:.35" d="M296 6v12M296 62v12M262 40h12M318 40h12M272 16l8 8M312 56l8 8M272 64l8-8M312 24l8-8"/></g><circle class="w1" cx="296" cy="40" r="18"/><circle cx="296" cy="40" r="12" fill="var(--warn)" opacity=".35"/>
+    ${cloud(26,26,1.35)}${cloud(206,58,1,' b')}${cloud(120,18,.8,' b')}
+    <g class="mbird"><path d="M0 70q5-6 10 0q5-6 10 0M26 60q4-5 8 0q4-5 8 0M14 84q4-5 8 0q4-5 8 0"/></g>
+    <path class="d1" d="M0 ${top-34}l34-52 28 30 34-58 46 52 30-34 44 54 34-46 52 46 58-36v60H0z"/>
+    <path class="d2" style="opacity:.2" d="M0 ${top-22}l50-34 44 22 56-40 60 36 50-26 100 42v20H0z"/>
+    <path class="d2" d="M62 ${top-86}l-6 10 5-3 3 5 4-6zM96 ${top-114}l-7 12 6-4 4 6 4-7zM216 ${top-88}l-6 11 5-3 4 5 3-6z"/>`;
+  // рельеф: холмы, реки с мостами, трава, цветы, камни
+  let land='',over='';
+  for(let i=0;i<n;i++){
+    const y0=Y(i),ym=y0+dy/2;
+    land+=`<ellipse class="${i%2?'hill':'hill2'}" cx="${i%2?70:290}" cy="${y0+18}" rx="${130+rnd(i,1)*50}" ry="${44+rnd(i,2)*18}"/>`;
+    if(i<n-1&&i%4===2){
+      land+=`<path class="wt" style="opacity:.3" d="M0 ${ym-8}q45-12 90 0t90 0t90 0t90 0v20q-45 12-90 0t-90 0t-90 0t-90 0z"/><path class="shim" d="M10 ${ym+2}q40-10 80 0t80 0t80 0t80 0"/>`;
+      over+=`<path class="rail" d="M${150} ${ym+12}q30-22 60 0M${150} ${ym-6}q30-22 60 0"/><path class="rail2" d="M158 ${ym+7}v-18M170 ${ym+1}v-18M180 ${ym-1}v-18M190 ${ym+1}v-18M202 ${ym+7}v-18"/>`;
+    }
+    if(i<n-1)for(let k=0;k<9;k++){
+      const f=.22+rnd(i,10+k)*.56,yy=y0+dy*f,rx=roadX(i,f);let xx=14+rnd(i,30+k)*332;
+      if(Math.abs(xx-rx)<34)xx=xx<rx?rx-40-rnd(i,50+k)*30:rx+40+rnd(i,50+k)*30;if(xx<10||xx>350)continue;
+      const kind=Math.floor(rnd(i,70+k)*6);
+      land+=kind<3?`<path class="tf" d="M${xx} ${yy}q-2-6-5-8M${xx} ${yy}q0-7 0-10M${xx} ${yy}q2-6 5-8"/>`
+        :kind===3?`<circle class="f1" cx="${xx}" cy="${yy}" r="2.2"/><circle class="f2" cx="${xx+5}" cy="${yy+3}" r="1.8"/><path class="tf" d="M${xx} ${yy+2}v5"/>`
+        :kind===4?`<circle class="f3" cx="${xx}" cy="${yy}" r="2.2"/><circle class="f2" cx="${xx-5}" cy="${yy+2}" r="1.7"/>`
+        :`<ellipse class="d2" cx="${xx}" cy="${yy}" rx="6" ry="3.6"/><ellipse class="d1" cx="${xx+6}" cy="${yy+2}" rx="4" ry="2.6"/>`;
+    }
+  }
+  let deco='';
+  for(let i=0;i<n;i++){const ym=Y(i)+dy/2,a=D[(i*5+T*3)%D.length],b=D[(i*5+T*3+7)%D.length],c=D[(i*5+T*3+11)%D.length],river=i<n-1&&i%4===2;
+    deco+=a(i%2?40:320,Y(i)-4);                                // напротив остановки
+    if(i<n-1&&!river)deco+=b(i%2?316:44,ym+6)+(rnd(i,3)>.35?c(i%2?52:308,ym+2):'');
+    if(i%3===1)deco+=cloud(i%2?120:200,ym-14,.75,i%2?'':' b')}
   const wrap=s=>{const w=s.split(' '),L=[''];for(const x of w){if((L[L.length-1]+' '+x).trim().length>17&&L.length<2)L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()}if(L[1]&&L[1].length>19)L[1]=L[1].slice(0,18)+'…';return L};
   const nodes=info.map((x,i)=>{const cx=X(i),cy=Y(i),R=24,C=2*Math.PI*R,p=x.dn/x.n,left=i%2===0,tx=left?cx+34:cx-34,L=wrap(TH[x.c]),lw=Math.max(...L.map(s=>s.length))*7.4+12;
     return `<g class="mnode${x.full?' full':''}${i===cur?' cur':''}" data-act="theme" data-th="${x.c}" role="button" tabindex="0" aria-label="${esc(TH[x.c])}: ${x.dn} из ${x.n}">
       <rect class="labbg" x="${left?tx-6:tx-lw+6}" y="${cy-(L.length>1?24:16)}" width="${lw}" height="${L.length>1?52:36}" rx="8"/>
+      ${i===cur?`<circle class="mpulse" cx="${cx}" cy="${cy}" r="${R}"/>`:''}
+      <ellipse cx="${cx}" cy="${cy+25}" rx="22" ry="5" fill="#000" opacity=".12"/>
       <circle class="base" cx="${cx}" cy="${cy}" r="${R}"/>${p>0&&!x.full?`<circle class="arc" cx="${cx}" cy="${cy}" r="${R}" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>`:''}
-      ${x.full?`<path d="M${cx-9} ${cy}l6 7 12-14" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:`<text class="num" x="${cx}" y="${cy}">${i+1}</text>`}
+      ${x.full?`<path d="M${cx-9} ${cy}l6 7 12-14" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="mflag"><path class="s1" d="M${cx+17} ${cy-16}v-20"/><path class="r1" style="opacity:.9" d="M${cx+17} ${cy-36}l14 6-14 6z"/></g>`:`<text class="num" x="${cx}" y="${cy}">${i+1}</text>`}
       ${L.map((s,k)=>`<text class="lab" x="${tx}" y="${cy-(L.length>1?8:0)+k*16}" text-anchor="${left?'start':'end'}">${esc(s)}</text>`).join('')}
       <text class="sub" x="${tx}" y="${cy+(L.length>1?24:16)}" text-anchor="${left?'start':'end'}">${x.dn} из ${x.n} слов</text></g>`}).join('');
-  const tr=cur<n?`<g class="trav"><g transform="translate(${X(cur)} ${Y(cur)-34})"><path class="r1" style="opacity:1" d="M-13 0l13-11 13 11z"/><circle cx="0" cy="5" r="6" fill="var(--ink)"/><path d="M-7 22q7-14 14 0z" fill="var(--accent)"/></g></g>`:'';
-  const done=cur>=n;
-  return `<div class="pmap"><svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Карта тем"><rect class="sky" x="0" y="0" width="${W}" height="${top-40}"/>
-    <g class="deco">${deco}</g>
-    <text class="tzh" x="180" y="${top-96}">路</text><text class="title" x="180" y="${top-76}">Путь по темам ${LVNAME[T]}</text>
-    <path class="road" d="${road}"/>${walked?`<path class="walked" d="${walked}"/>`:''}<path class="dash" d="${road}"/>
-    <g class="deco" transform="translate(${endX} ${endY+18})"><path class="a1" d="M-34 -8q34 -24 68 0l-7 5h-54zM-26 -30q26 -20 52 0l-5 5h-42zM-17 -50q17 -16 34 0l-4 5h-26z"/><path class="d2" d="M-24 -3h48v34h-48zM-18 -25h36v17h-36zM-11 -45h22v15h-22z"/><path class="w1" d="M-6 9h12v22h-12z"/><path class="s1" d="M0 -50v-20"/><path class="r1" d="M0 -70l16 7-16 7z"/></g>
-    <text class="title" x="180" y="${endY+70}">${done?'Все темы уровня пройдены':'Финиш: '+LVNAME[T]}</text>
+  const done=cur>=n,tr=done?pandaWalker(endX+44,endY-30):pandaWalker(X(cur),Y(cur)-58);
+  return `<div class="pmap"><svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Карта тем">
+    <g class="deco">${sky}${land}</g>
+    <text class="tzh" x="180" y="${top-112}">路</text><text class="title" x="180" y="${top-92}">Путь по темам ${LVNAME[T]}</text>
+    <path class="roadedge" d="${road}"/><path class="road" d="${road}"/>${walked?`<path class="walked" d="${walked}"/>`:''}<path class="dash" d="${road}"/>
+    <g class="deco">${over}${deco}</g>
+    <g class="deco" transform="translate(${endX} ${endY+22})"><ellipse cx="0" cy="34" rx="52" ry="8" fill="#000" opacity=".1"/><path class="a1" d="M-38 -8q38 -26 76 0l-8 6h-60zM-29 -32q29 -22 58 0l-6 6h-46zM-19 -54q19 -18 38 0l-5 6h-28z"/><path class="d2" d="M-27 -2h54v36h-54zM-20 -26h40v18h-40zM-12 -48h24v16h-24z"/><path class="w1" d="M-7 12h14v22h-14zM-17 -22h8v9h-8zM9 -22h8v9h-8zM-4 -44h8v8h-8z"/><path class="s1" d="M0 -54v-22"/><g class="mflag"><path class="r1" style="opacity:.95" d="M0 -76l18 8-18 8z"/></g>
+      <g class="msway"><path class="s1" d="M-34 -4v6"/><ellipse class="r1" cx="-34" cy="10" rx="5" ry="7"/></g><g class="msway" style="animation-delay:-1s"><path class="s1" d="M34 -4v6"/><ellipse class="r1" cx="34" cy="10" rx="5" ry="7"/></g></g>
+    <text class="title" x="180" y="${endY+80}">${done?'Все темы уровня пройдены':'Финиш: '+LVNAME[T]}</text>
     ${nodes}${tr}</svg></div>`;
 }
 

@@ -110,6 +110,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 /* --- карта пути --- */
 .pmap{border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
 .pmap svg{display:block;width:100%;height:auto}
+.pmap .roadedge{fill:none;stroke:var(--muted);stroke-width:25;stroke-linecap:round;stroke-linejoin:round;opacity:.25}
 .pmap .road{fill:none;stroke:var(--line);stroke-width:20;stroke-linecap:round;stroke-linejoin:round}
 .pmap .dash{fill:none;stroke:var(--surface);stroke-width:2;stroke-dasharray:8 10;stroke-linecap:round}
 .pmap .walked{fill:none;stroke:var(--good);stroke-width:8;stroke-linecap:round;opacity:.75}
@@ -121,21 +122,47 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .pmap .mnode:hover .base,.pmap .mnode:focus .base{stroke:var(--accent)}
 .pmap .mnode:focus{outline:none}
 .pmap .num{font:700 16px var(--font-ui);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.pmap .mnode.full .num{fill:var(--good)}
 .pmap .lab{font:600 13px var(--font-ui);fill:var(--ink)}
 .pmap .sub{font:500 11px var(--font-ui);fill:var(--muted)}
-.pmap .labbg{fill:var(--surface);opacity:.82}
-.pmap .sky{fill:var(--soft)}
+.pmap .labbg{fill:var(--surface);opacity:.88}
 .pmap .deco{pointer-events:none}
-.pmap .d1{fill:var(--muted);opacity:.22}.pmap .d2{fill:var(--muted);opacity:.36}
-.pmap .g1{fill:var(--good);opacity:.45}.pmap .g2{fill:var(--good);opacity:.7}
-.pmap .a1{fill:var(--accent);opacity:.75}.pmap .r1{fill:var(--bad);opacity:.7}.pmap .w1{fill:var(--warn);opacity:.65}
-.pmap .s1{fill:none;stroke:var(--muted);stroke-width:2;opacity:.45;stroke-linecap:round}
-.pmap .wt{fill:var(--accent);opacity:.18}
-.pmap .trav{animation:trav 1.6s ease-in-out infinite}
-@keyframes trav{50%{transform:translateY(-5px)}}
+.pmap .d1{fill:var(--muted);opacity:.22}.pmap .d2{fill:var(--muted);opacity:.38}
+.pmap .g1{fill:var(--good);opacity:.4}.pmap .g2{fill:var(--good);opacity:.7}
+.pmap .a1{fill:var(--accent);opacity:.75}.pmap .r1{fill:var(--bad);opacity:.72}.pmap .w1{fill:var(--warn);opacity:.65}
+.pmap .s1{fill:none;stroke:var(--muted);stroke-width:2;opacity:.5;stroke-linecap:round}
+.pmap .wt{fill:var(--accent);opacity:.2}
+.pmap .hill{fill:var(--good);opacity:.09}.pmap .hill2{fill:var(--accent);opacity:.06}
+.pmap .tf{fill:none;stroke:var(--good);stroke-width:1.6;stroke-linecap:round;opacity:.6}
+.pmap .tea{fill:none;stroke:var(--good);stroke-width:3;stroke-linecap:round;opacity:.65}
+.pmap .f1{fill:var(--bad);opacity:.6}.pmap .f2{fill:var(--warn);opacity:.75}.pmap .f3{fill:var(--accent);opacity:.6}
+.pmap .blos{fill:#f29ac0;opacity:.6}
+.pmap .cloudw{fill:var(--surface);opacity:.85}
+.pmap .rail{fill:none;stroke:var(--bad);stroke-width:3;stroke-linecap:round;opacity:.75}
+.pmap .rail2{fill:none;stroke:var(--bad);stroke-width:1.6;opacity:.6}
 .pmap .title{font:700 15px var(--font-ui);fill:var(--ink);text-anchor:middle}
 .pmap .tzh{font:400 26px var(--font-zh);fill:var(--accent);text-anchor:middle}
+/* лёгкое движение на карте */
+.pmap .trav{animation:trav 1.6s ease-in-out infinite}
+@keyframes trav{50%{transform:translateY(-4px)}}
+.pmap .mcl{animation:mdrift 16s ease-in-out infinite alternate}
+.pmap .mcl.b{animation-duration:23s;animation-direction:alternate-reverse}
+@keyframes mdrift{from{transform:translateX(-16px)}to{transform:translateX(20px)}}
+.pmap .mrays{transform-box:fill-box;transform-origin:center;animation:mspin 50s linear infinite}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.pmap .msway{transform-box:fill-box;transform-origin:50% 0;animation:msway 3.2s ease-in-out infinite alternate}
+@keyframes msway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.pmap .mbob{animation:mbob 2.8s ease-in-out infinite alternate}
+@keyframes mbob{from{transform:translate(-3px,0)}to{transform:translate(3px,2px)}}
+.pmap .shim{fill:none;stroke:var(--surface);stroke-width:1.6;stroke-linecap:round;opacity:.75;stroke-dasharray:10 14;animation:mshim 3.2s linear infinite}
+@keyframes mshim{to{stroke-dashoffset:-48}}
+.pmap .mbird{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;opacity:.6;animation:mfly 28s linear infinite}
+@keyframes mfly{from{transform:translate(-70px,0)}50%{transform:translate(190px,-16px)}to{transform:translate(430px,4px)}}
+.pmap .mpulse{fill:none;stroke:var(--accent);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:mpulse 1.9s ease-out infinite}
+@keyframes mpulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.75);opacity:0}}
+.pmap .mflag{transform-box:fill-box;transform-origin:0 50%;animation:mflag 1.3s ease-in-out infinite alternate}
+@keyframes mflag{to{transform:skewY(9deg) scaleX(.88)}}
+.peye{transform-box:fill-box;transform-origin:center;animation:pblink 4.4s infinite}
+@keyframes pblink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 
 /* --- блиц --- */
 .blitz .timer{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
