@@ -451,7 +451,10 @@ button.tm:hover{border-color:var(--accent)}
 <ellipse cx="39.5" cy="58.5" rx="4.6" ry="2.6" fill="#f4a6b4" opacity=".38"/><ellipse cx="80.5" cy="58.5" rx="4.6" ry="2.6" fill="#f4a6b4" opacity=".38"/></svg></div>
   <div class="boottxt">Загружаю приложение<i>.</i><i>.</i><i>.</i></div>
   <div class="bootsub">Словарь и уроки подгружаются, обычно это несколько секунд. После обновления чуть дольше.</div>
-</div></div><footer class="ver">Тренажёр HSK · версия __VER__ · __VDATE__ · словарные данные: БКРС (bkrs.info)<div class="pkonly" id="pkfoot"></div></footer></main>
+</div></div>
+<script>
+//__CHARSJS__
+</script><footer class="ver">Тренажёр HSK · версия __VER__ · __VDATE__ · словарные данные: БКРС (bkrs.info)<div class="pkonly" id="pkfoot"></div></footer></main>
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Иероглиф"></div></div>
 <script>__HW__</script>
@@ -583,7 +586,7 @@ function hearts(full){
 document.addEventListener('DOMContentLoaded',()=>{syncUI();
   document.getElementById('thm').onclick=()=>{UI.theme=UI.theme==='light'?'dark':'light';smoothUI()};
   document.getElementById('pkm').onclick=()=>{UI.pick=!UI.pick;smoothUI();if(UI.pick)hearts()}});
-const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
+const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,char:'',pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
 let sessNoAudio=false;
 const canListen=()=>!state.noAudio&&!sessNoAudio&&('speechSynthesis' in window);
 function tick(kind,n){const d=today(),x=state.days[d]||(state.days[d]=[0,0,0,0,0]);x[kind]=(x[kind]||0)+n;for(const k of Object.keys(state.days))if(+k<d-120)delete state.days[k]}

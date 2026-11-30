@@ -180,27 +180,8 @@ function weekHTML(){
 function weekCard(){if(dow(today())!==6)return '';return `<div class="card side"><div class="eyebrow">Итоги недели</div><h3>Как прошла неделя</h3>${weekHTML()}</div>`}
 
 /* ---------- карта пути ---------- */
-const PANDA=`<defs><radialGradient id="pdH" cx=".5" cy=".38" r=".68"><stop offset=".58" stop-color="#ffffff"/><stop offset="1" stop-color="#e3ded7"/></radialGradient><radialGradient id="pdB" cx=".5" cy=".3" r=".75"><stop offset=".5" stop-color="#fcfbf9"/><stop offset="1" stop-color="#d9d3cb"/></radialGradient><linearGradient id="pdK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3835"/><stop offset="1" stop-color="#1e1b19"/></linearGradient></defs>
-<ellipse cx="60" cy="124" rx="40" ry="4.5" fill="#000" opacity=".14"/>
-<ellipse cx="33" cy="109" rx="17.5" ry="13" fill="url(#pdK)" transform="rotate(-18 33 109)"/><ellipse cx="87" cy="109" rx="17.5" ry="13" fill="url(#pdK)" transform="rotate(18 87 109)"/>
-<ellipse cx="25.5" cy="113.5" rx="6.2" ry="5" fill="#6d645e"/><circle cx="19" cy="107" r="2.1" fill="#6d645e"/><circle cx="24" cy="104.6" r="2.1" fill="#6d645e"/><circle cx="29.6" cy="105" r="2.1" fill="#6d645e"/>
-<ellipse cx="94.5" cy="113.5" rx="6.2" ry="5" fill="#6d645e"/><circle cx="101" cy="107" r="2.1" fill="#6d645e"/><circle cx="96" cy="104.6" r="2.1" fill="#6d645e"/><circle cx="90.4" cy="105" r="2.1" fill="#6d645e"/>
-<ellipse cx="60" cy="90" rx="33" ry="30" fill="url(#pdB)"/>
-<path d="M26 80Q60 58 94 80Q98 94 88 105Q81 110 77 101Q80 88 60 84Q40 88 43 101Q39 110 32 105Q22 94 26 80Z" fill="url(#pdK)"/>
-<ellipse cx="60" cy="101" rx="15" ry="12.5" fill="#fff" opacity=".55"/>
-<path d="M85 114L99 56" stroke="#5aa868" stroke-width="4.2" stroke-linecap="round"/><path d="M88.3 100l4 1M91.3 87.5l4 1M94.3 75l4 1" stroke="#3f8650" stroke-width="1.4" stroke-linecap="round"/>
-<path d="M99 57q3-14 14-16q-1 11-14 16zM98.5 61q11-7 19-1q-9 5-19 1zM96 72q10-3 15 4q-9 2-15-4z" fill="#6cbd79"/><path d="M99 57q7-9 13-15M98.5 61q10-2 18-.5" stroke="#3f8650" stroke-width=".8" fill="none"/>
-<ellipse cx="86.5" cy="100" rx="7.5" ry="6.4" fill="#2a2623"/>
-<circle cx="34.5" cy="22.5" r="11.5" fill="url(#pdK)"/><circle cx="85.5" cy="22.5" r="11.5" fill="url(#pdK)"/><circle cx="34.5" cy="23.5" r="5.2" fill="#544c47"/><circle cx="85.5" cy="23.5" r="5.2" fill="#544c47"/>
-<ellipse cx="60" cy="46" rx="33.5" ry="28.5" fill="url(#pdH)" stroke="#cfc8bf" stroke-width=".8"/>
-<ellipse cx="46.2" cy="47" rx="7" ry="9.6" fill="#27231f" transform="rotate(32 46.2 47)"/><ellipse cx="73.8" cy="47" rx="7" ry="9.6" fill="#27231f" transform="rotate(-32 73.8 47)"/>
-<g class="peye"><circle cx="47.6" cy="45.6" r="2.8" fill="#0d0a09" stroke="#7a6e66" stroke-width=".7"/><circle cx="72.4" cy="45.6" r="2.8" fill="#0d0a09" stroke="#7a6e66" stroke-width=".7"/><circle cx="48.6" cy="44.6" r="1" fill="#fff"/><circle cx="73.4" cy="44.6" r="1" fill="#fff"/></g>
-<ellipse cx="60" cy="58" rx="11.5" ry="8.6" fill="#fff"/>
-<path d="M55.4 53.6q4.6-2.3 9.2 0q.6 3.5-4.6 4.7q-5.2-1.2-4.6-4.7z" fill="#1f1c1a"/><ellipse cx="59" cy="54.3" rx="1.7" ry=".7" fill="#fff" opacity=".35"/>
-<path d="M60 58.3v2.3M60 60.6q-3.2 3.4-6.4.9M60 60.6q3.2 3.4 6.4.9" fill="none" stroke="#3a3532" stroke-width="1.3" stroke-linecap="round"/>
-<ellipse cx="39.5" cy="58.5" rx="4.6" ry="2.6" fill="#f4a6b4" opacity=".38"/><ellipse cx="80.5" cy="58.5" rx="4.6" ry="2.6" fill="#f4a6b4" opacity=".38"/>`;
 // панда-путник сидит над текущей остановкой
-const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x-27} ${y}) scale(.45)">${PANDA}</g></g>`;
+const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x-27} ${y}) scale(.45)">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</g></g>`;
 function mapHTML(T,ths){
   const W=360,dy=104,top=170,n=ths.length,Hh=top+n*dy+170;
   const info=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length;return {c,n:ws.length,dn,full:dn===ws.length}});
@@ -360,9 +341,10 @@ let rwTab='shop';
 function vRewards(tab){
   if(tab)rwTab=tab;
   const lv=lvlOf(state.xp),r=rankOf(lv),b0=lvlBase(lv),b1=lvlBase(lv+1),si=streakInfo();
-  const item=(x,kind)=>{const own=state.own.includes(x.id),on=state[kind]===x.id;
+  const item=(x,kind)=>{const own=state.own.includes(x.id),on=(state[kind]||'')===x.id;
     const prev=kind==='skin'?`<div class="sprev sk"><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div>`
       :kind==='bg'?`<div class="sprev" data-bgprev="${x.id}"><span class="zh">${x.zh}</span></div>`:`<div class="sprev"><span class="zh">${x.zh}</span></div>`;
+    if(kind==='char'){const has=x.p===0||own;return `<div class="sitem${on?' on':''}"><div class="sprev ch"><svg viewBox="0 0 120 130">${x.svg}</svg></div><b>${esc(x.t)} <span class="muted" style="font-family:var(--font-zh);font-weight:400">${x.zh}</span></b>${has?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="char" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбран':'Выбрать'}</button>`:`<button class="btn" data-g="buy" data-kind="char" data-id="${x.id}" ${state.coins>=x.p?'':'disabled'}><span class="price">${COIN} ${x.p}</span></button>`}</div>`}
     return `<div class="sitem${on?' on':''}">${prev}<b>${esc(x.t)}</b>
       ${own?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="${kind}" data-id="${x.id}">${on?'Снять':'Применить'}</button>`
         :`<button class="btn" data-g="buy" data-kind="${kind}" data-id="${x.id}" ${state.coins>=x.p?'':'disabled'}><span class="price">${COIN} ${x.p}</span></button>`}
@@ -370,6 +352,7 @@ function vRewards(tab){
   const shop=`<p class="muted" style="margin:0">Монеты начисляются вместе с очками: за верные ответы, уровни и достижения. Купленное остаётся навсегда и переносится вместе с прогрессом.</p>
     ${UI.pick?`<h3>Палитры пикми режима · бесплатно</h3><div class="shopgrid">${PSKINS.map(x=>{const on=!state.skin&&(state.pskin||'')===x.id;return `<div class="sitem${on?' on':''}"><div class="sprev sk"><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div><b>${esc(x.t)}</b><button class="btn${on?'':' primary'}" data-g="pskin" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбрана':'Применить'}</button></div>`}).join('')}</div>
     <p class="muted small" style="margin:0">В пикми режиме сердечки идут по умолчанию. Если выбрать эффект ниже, он заменит сердечки, а дождь из сердечек за серию из 10 верных ответов останется.</p>`:''}
+    <h3>Персонажи</h3><p class="muted small" style="margin:0">Выбранный персонаж идёт по карте тем и встречает на экране загрузки.</p><div class="shopgrid">${CHARS.map(x=>item(x,'char')).join('')}</div>
     <h3>Цветовые палитры</h3><div class="shopgrid">${SKINS.map(x=>item(x,'skin')).join('')}</div>
     <h3>Фоны</h3><div class="shopgrid">${BGS.map(x=>item(x,'bg')).join('')}</div>
     <h3>Эффекты за верный ответ</h3><div class="shopgrid">${FXS.map(x=>item(x,'fx')).join('')}</div>`;
@@ -402,10 +385,11 @@ document.addEventListener('click',e=>{
   if(g==='wodopen'){openWord(b.dataset.hz);return}
   if(g==='wodadd'){if(bkAdd(b.dataset.hz)){b.outerHTML='<span class="chip">в моих словах</span>';checkAch();save()}return}
   if(g==='fxtry'){fxBurst(b.dataset.id);return}
-  if(g==='buy'){const L=b.dataset.kind==='skin'?SKINS:b.dataset.kind==='bg'?BGS:FXS,x=L.find(i=>i.id===b.dataset.id);
+  if(g==='buy'){const L=b.dataset.kind==='skin'?SKINS:b.dataset.kind==='bg'?BGS:b.dataset.kind==='char'?CHARS:FXS,x=L.find(i=>i.id===b.dataset.id);
     if(!x||state.own.includes(x.id)||state.coins<x.p)return;state.coins-=x.p;state.own.push(x.id);state[b.dataset.kind]=x.id;applyLook();checkAch();save();
     if(b.dataset.kind==='fx')fxBurst(x.id);toast('Куплено: '+x.t);vRewards();return}
-  if(g==='use'){const k=b.dataset.kind;if(!state.own.includes(b.dataset.id))return;state[k]=state[k]===b.dataset.id?'':b.dataset.id;applyLook();save();vRewards();return}
+  if(g==='use'){const k=b.dataset.kind;if(k==='char'){if(b.dataset.id&&!state.own.includes(b.dataset.id))return;state.char=b.dataset.id;save();vRewards();return}
+    if(!state.own.includes(b.dataset.id))return;state[k]=state[k]===b.dataset.id?'':b.dataset.id;applyLook();save();vRewards();return}
   if(g==='goal'){state.goal=+b.dataset.v;save();vSettings();return}
   if(g==='rate'){state.rate=+b.dataset.v;save();vSettings();return}
   if(g==='bighz'){state.bigHz=!state.bigHz;applyLook();save();vSettings();return}
