@@ -92,6 +92,8 @@ applyUI();
 .bkbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .bkex .zh{font-family:var(--font-zh);font-size:17px}
 .bkbox a,.dict a{color:var(--accent)}
+#view .dict .drow{cursor:pointer}
+#view .dict .drow:hover .hz{color:var(--accent)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.45;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -498,6 +500,10 @@ function pk520(){
   <div class="dict">${rows.map(r=>`<div class="drow"><span class="hz">${r[0]}</span><span class="py">${r[1]}</span><span class="ru">${r[2]}</span></div>`).join('')}</div>
   <div><div class="muted small">Собери фразу «Я тебя люблю»</div><div class="pkans" id="pkans"></div><div class="row" id="pktiles">${['你','爱','我'].map(c=>`<button class="btn" data-pk="t" style="font-family:var(--font-zh);font-size:22px">${c}</button>`).join('')}</div></div>`;
   modal.hidden=false;sheet.scrollTop=0}
+// словарь: нажатие на строку открывает карточку слова
+document.addEventListener('click',e=>{
+  if(current!=='dict'||e.target.closest('button,a,input'))return;
+  const r=e.target.closest('#view .drow');if(!r)return;const h=r.querySelector('.hz');if(h)openWord(h.textContent.trim())});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-pk]');if(!b)return;const k=b.dataset.pk;
   if(k==='easy'){const ws=shuffle(ALL.filter(w=>'mlr'.includes(st(w)))).concat(shuffle(ALL.filter(w=>st(w)==='k'))).slice(0,10);if(ws.length)go('cards',ws)}
@@ -728,7 +734,16 @@ const linkHz=text=>esc(text).replace(/[\u3400-\u9fff]+/g,run=>seg(run).map(w=>WM
 const simOf=hz=>SIM.filter(s=>s.k.includes(hz));
 const simLines=(s,only)=>`<ul class="simp">${s.p.filter(x=>!only||only.includes(x[0])).map(x=>`<li><span class="hzw" role="button" tabindex="0" data-w="${x[0]}">${x[0]}</span>: ${linkHz(x[1])}</li>`).join('')}</ul>`;
 function openWord(hz){
-  const w=WM.get(hz);if(!w){if(CH[hz])openChar(hz);return}
+  const w=WM.get(hz);
+  if(!w){const x=BX.get(hz);
+    if(!x){if(CH[hz])openChar(hz);return}
+    // слово не из уроков: карточка по данным БКРС
+    mChar=hz;mWriter=null;const have=state.custom.some(c=>c.hz===hz);
+    sheet.innerHTML=`<div class="shead"><div class="eyebrow">Слово · ${x[3]>=7?'HSK 7–9':'HSK '+x[3]} · нет в уроках</div><button class="btn ghost sm" data-m="close">Закрыть</button></div>
+    <div><div class="wtop"><div class="cpy">${esc(x[1])}</div><div class="big">${chars(hz)}</div></div><div class="cru" style="margin-top:8px">${esc(x[2])}</div><div class="row"><button class="say" data-say="${esc(hz)}">Произнести</button></div><div class="muted small" style="margin-top:6px">Нажми на иероглиф, чтобы узнать его значение</div></div>
+    <div class="row">${have?'<span class="chip">уже в моих словах</span>':`<button class="btn primary" data-m="bkadd" data-hz="${esc(hz)}">Добавить в мои слова</button>`}</div>
+    <div class="bkbox"><div class="muted small">Перевод из словаря БКРС, сокращённый</div><a class="small" href="https://bkrs.info/slovo.php?ch=${encodeURIComponent(hz)}" target="_blank" rel="noopener">Полная статья на bkrs.info</a></div>`;
+    modal.hidden=false;sheet.scrollTop=0;sheet.querySelector('[data-m="close"]').focus({preventScroll:true});return}
   mChar=hz;mWriter=null;
   const ex=SENT.find(s=>s.zh.includes(hz)),gs=GR.filter(g=>g.k.includes(hz)),ss=simOf(hz);
   sheet.innerHTML=`<div class="shead"><div class="eyebrow">Слово · ${LVNAME[w.lv]} · ${esc(TH[w.th]||'')}</div><button class="btn ghost sm" data-m="close">Закрыть</button></div>
@@ -783,6 +798,7 @@ modal.addEventListener('click',e=>{
   }
   if(b.dataset.m==='gram'){const g=GR.find(x=>x.id===b.dataset.id);if(taskOn){openGram(g);return}closeChar();go('gram',g);return}
   if(b.dataset.m==='close')closeChar();
+  if(b.dataset.m==='bkadd'){if(bkAdd(b.dataset.hz)){b.outerHTML='<span class="chip">добавлено в мои слова</span>';if(current==='dict'){const q=document.getElementById('dq');if(q)q.dispatchEvent(new Event('input'))}}}
   if(b.dataset.m==='anim'&&mWriter)mWriter.animateCharacter();
   if(b.dataset.m==='say')speak(mChar);
 });
@@ -1560,7 +1576,7 @@ function vDict(){
     el.innerHTML=(r.length?`<h3>Найдено: ${r.length}${r.length===80?' (показаны первые 80)':''}</h3>`+r.map(row).join(''):'<p class="muted">В словах HSK 1–4 ничего не найдено.</p>')
       +(bx.length?`<h3>Из словаря БКРС: слова HSK 5–9</h3><p class="muted small">Этих слов нет в уроках. Кнопка «в мои слова» добавит слово в ближайшие уроки.</p>`+bx.map(brow).join(''):'')
       +`<p class="small"><a href="https://bkrs.info/slovo.php?ch=${encodeURIComponent(dictQ.trim())}" target="_blank" rel="noopener">Искать «${esc(dictQ.trim())}» в полном словаре БКРС (нужен интернет)</a></p>`};
-  view.innerHTML=`<div><h1>Словарь</h1><p class="muted">Нажми на статус, чтобы вручную отметить слово как известное или вернуть его в изучение.</p></div>
+  view.innerHTML=`<div><h1>Словарь</h1><p class="muted">Нажми на слово, чтобы открыть его карточку. Нажми на статус, чтобы вручную отметить слово как известное или вернуть его в изучение.</p></div>
   <input class="search" id="dq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Поиск по словарю" placeholder="Поиск: 汉字, pinyin, русский" value="${esc(dictQ)}">
   <div class="tabs">${[1,2,3,4].map(l=>`<button data-act="lv" data-lv="${l}" aria-pressed="${l===dictLv}">${LVNAME[l]} · ${counts(l).n}</button>`).join('')}<button data-act="lv" data-lv="hard" aria-pressed="${hardTab}">Трудные · ${hardList().length}</button><button data-act="lv" data-lv="my" aria-pressed="false">Мои слова · ${state.custom.length}</button></div>
   <div class="card dict" id="dres"></div>`;
