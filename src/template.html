@@ -291,12 +291,18 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 .tmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .tm{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .tm .row{justify-content:space-between;gap:6px;flex-wrap:nowrap}
-.tm.done{border-color:var(--good);background:var(--good-soft)}
+.tm.full{border-color:var(--good);background:var(--good-soft)}
 .tm .meter{height:6px}
 .addw{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px}
 .addw input{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
-@media (max-width:600px){.addw{grid-template-columns:1fr}.tmap{grid-template-columns:1fr 1fr}.dlg .tok .hz{font-size:22px}.playbtn{width:100px;height:100px}.pair.zh{font-size:22px}}
+@media (max-width:600px){.addw{grid-template-columns:1fr}.tmap{grid-template-columns:repeat(2,minmax(0,1fr))}.dlg .tok .hz{font-size:22px}.playbtn{width:100px;height:100px}.pair.zh{font-size:22px}}
 button.tm{font:inherit;color:inherit;text-align:left;cursor:pointer}
+/* все плитки тем одного размера: ширина по колонке, высота по ряду, счётчик и подпись прижаты к краям */
+.tm{min-width:0;width:100%;height:100%;min-height:108px;justify-content:space-between;box-sizing:border-box;margin:0}
+.tm .row{width:100%;align-items:flex-start}
+.tm .row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.tm .row>span:last-child{flex:none;white-space:nowrap}
+.tm .meter{width:100%}
 button.tm:hover{border-color:var(--accent)}
 .formula{font-family:var(--font-zh),var(--font-ui);font-size:19px;font-weight:600;background:var(--soft);border-left:5px solid var(--accent);border-radius:10px;padding:12px 14px}
 .gpts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -902,7 +908,7 @@ function progHTML(){
   const d=state.days[today()]||[0,0],T=Math.min(target(),MAXL);let n=0;
   const ths=[...new Set(ALL.filter(w=>w.lv===T).map(w=>w.th))];
   const tm=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length,full=dn===ws.length;
-    return `<button class="tm ${full?'done':''}" data-act="theme" data-th="${c}"><div class="row"><span>${esc(TH[c])}</span><span class="muted small">${dn}/${ws.length}</span></div><div class="meter"><i class="${full?'m':'k'}" style="width:${100*dn/ws.length}%"></i></div><span class="muted small">${full?'повторить карточками':'начать урок'}</span></button>`}).join('');
+    return `<button class="tm ${full?'full':''}" data-act="theme" data-th="${c}"><div class="row"><span>${esc(TH[c])}</span><span class="muted small">${dn}/${ws.length}</span></div><div class="meter"><i class="${full?'m':'k'}" style="width:${100*dn/ws.length}%"></i></div><span class="muted small">${full?'повторить карточками':'начать урок'}</span></button>`}).join('');
   return `<div class="tiles3">
     <div class="card tile3"><span class="muted small">Серия</span><b>${streak()} дн.</b><span class="muted small">подряд с занятиями</span></div>
     <div class="card tile3"><span class="muted small">Сегодня новых слов</span><b>${d[0]}</b><span class="muted small">цель: ${LESSON} в день</span></div>
