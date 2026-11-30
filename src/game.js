@@ -183,7 +183,7 @@ function weekCard(){if(dow(today())!==6)return '';return `<div class="card side"
 // панда-путник сидит над текущей остановкой
 const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x-27} ${y}) scale(.45)">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</g></g>`;
 function mapHTML(T,ths){
-  const W=360,dy=104,top=170,n=ths.length,Hh=top+n*dy+170;
+  const W=360,dy=104,top=170,n=ths.length,Hh=top+n*dy+190;
   const info=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length;return {c,n:ws.length,dn,full:dn===ws.length}});
   let cur=info.findIndex(x=>!x.full);if(cur<0)cur=n;
   const X=i=>180+(i%2?1:-1)*92,Y=i=>top+i*dy;
@@ -194,36 +194,22 @@ function mapHTML(T,ths){
   let road=head;for(let i=0;i<n-1;i++)road+=cut(seg(i));road+=tail;
   let walked='';if(cur>0){walked=head;for(let i=0;i<Math.min(cur,n)-1;i++)walked+=cut(seg(i));if(cur>=n)walked+=tail}
   const roadX=(i,f)=>X(i)+(X(i+1)-X(i))*(3*f*f-2*f*f*f);
-  // крупные декорации
-  const D=[
-    (x,y)=>`<path class="d1" d="M${x-36} ${y+20}l24-42 15 22 12-17 21 37z"/><path class="d2" d="M${x-12} ${y-22}l-8 14 7-4 4 6 4-7z"/><path class="tf" d="M${x-30} ${y+20}q-2-6-5-8M${x-30} ${y+20}q0-7 0-10M${x+26} ${y+20}q2-6 5-8"/>`,
-    (x,y)=>`<path class="g1" d="M${x-18} ${y+16}l11-32 11 32zM${x+1} ${y+18}l9-26 9 26z"/><path class="g2" d="M${x-14} ${y+4}l7-20 7 20zM${x+4} ${y+8}l6-16 6 16z"/><path class="s1" d="M${x-7} ${y+16}v8M${x+10} ${y+18}v6"/>`,
-    (x,y)=>`<path class="a1" d="M${x-22} ${y-2}q22-15 44 0l-5 3h-34zM${x-16} ${y-15}q16-13 32 0l-4 3h-24zM${x-10} ${y-27}q10-11 20 0l-3 3h-14z"/><path class="d2" d="M${x-14} ${y+1}h28v18h-28zM${x-10} ${y-12}h20v10h-20zM${x-5} ${y-24}h10v9h-10z"/><path class="w1" d="M${x-3} ${y+8}h6v11h-6z"/><path class="s1" d="M${x} ${y-27}v-10"/><circle class="r1" cx="${x}" cy="${y-38}" r="2.5"/>`,
-    (x,y)=>`<path class="s1" style="stroke:var(--good);opacity:.65;stroke-width:4.5" d="M${x-12} ${y+24}v-48M${x+4} ${y+24}v-38M${x+16} ${y+24}v-28"/><path class="s1" style="stroke:var(--surface);opacity:.8;stroke-width:1.2" d="M${x-15} ${y+6}h6M${x-15} ${y-8}h6M${x+1} ${y+8}h6M${x+1} ${y-4}h6M${x+13} ${y+10}h6"/><path class="g2" d="M${x-12} ${y-16}q15-11 22-2q-13 0-22 2zM${x+4} ${y-8}q-15-9-22 0q13 0 22 0zM${x+16} ${y}q13-9 19-1q-11 0-19 1zM${x+4} ${y+6}q13-8 18-1q-10 0-18 1z"/>`,
-    (x,y)=>`<ellipse class="wt" cx="${x}" cy="${y+10}" rx="36" ry="12"/>${wv(x-14,y+6,.4)}${wv(x+12,y+13,1.2)}<g class="mbob"><path class="d2" d="M${x-13} ${y+6}h26l-6 7h-14z"/><path class="s1" d="M${x} ${y+6}v-18"/><path class="r1" d="M${x+1} ${y-11}l13 9h-13z"/></g>`,
-    (x,y)=>`<path class="r1" d="M${x-26} ${y-13}q26-7 52 0l-5 6h-42z"/><path class="d2" d="M${x-18} ${y-7}h5v28h-5zM${x+13} ${y-7}h5v28h-5z"/><path class="a1" d="M${x-21} ${y-2}h42v3.5h-42z"/><path class="w1" d="M${x-5} ${y-12}h10v5h-10z"/>`,
-    (x,y)=>`<path class="s1" d="M${x-24} ${y-18}q24 11 48 0"/><g class="msway"><path class="s1" d="M${x-11} ${y-13}v5"/><ellipse class="r1" cx="${x-11}" cy="${y+1}" rx="8" ry="10"/><path class="w1" d="M${x-14} ${y+11}h6v6h-6z"/></g><g class="msway" style="animation-delay:-1.4s"><path class="s1" d="M${x+11} ${y-12}v5"/><ellipse class="r1" cx="${x+11}" cy="${y+3}" rx="7" ry="9"/><path class="w1" d="M${x+8} ${y+12}h6v5h-6z"/></g>`,
-    (x,y)=>`<path class="g1" d="M${x-32} ${y+22}q32-24 64 0z"/><path class="tea" d="M${x-24} ${y+16}q24-14 48 0M${x-17} ${y+10}q17-9 34 0M${x-9} ${y+5}q9-5 18 0"/><circle class="f1" cx="${x-20}" cy="${y+19}" r="2"/><circle class="f2" cx="${x+14}" cy="${y+18}" r="2"/>`,
-    (x,y)=>`<path class="a1" d="M${x-24} ${y-4}q24-17 48 0l-6 4h-36z"/><path class="d2" d="M${x-16} ${y}h32v19h-32z"/><path class="w1" d="M${x-4} ${y+7}h8v12h-8zM${x-13} ${y+4}h6v6h-6zM${x+7} ${y+4}h6v6h-6z"/><path class="s1" d="M${x+16} ${y-10}q6-8 0-14"/>`,
-    (x,y)=>`<ellipse class="wt" cx="${x}" cy="${y+14}" rx="38" ry="10"/>${wv(x-16,y+15,.2)}${wv(x+14,y+17,1)}<path class="s1" style="stroke-width:4.5" d="M${x-28} ${y+10}q28-28 56 0"/><path class="s1" d="M${x-16} ${y}v10M${x} ${y-4}v14M${x+16} ${y}v10"/>`,
-    (x,y)=>`<path class="d1" d="M${x-38} ${y+22}l38-58 38 58z"/><path class="d2" d="M${x} ${y-36}l-11 17 8-4 4 6 5-7 6 5z"/><path class="cloudw" d="M${x-30} ${y-2}q8-8 16-2q8-8 18 0q10-6 16 2q-25 6-50 0z"/>`,
-    (x,y)=>`<path class="r1" d="M${x-24} ${y-4}q24-26 48 0z"/><path class="s1" d="M${x} ${y-4}v24"/><path class="d2" d="M${x-16} ${y+10}h32v4h-32zM${x-13} ${y+14}h3v8h-3zM${x+10} ${y+14}h3v8h-3z"/><circle class="f2" cx="${x-8}" cy="${y+7}" r="3"/><circle class="f1" cx="${x+2}" cy="${y+7}" r="3"/><circle class="g2" cx="${x+11}" cy="${y+7}" r="3"/>`,
-    (x,y)=>`<path class="s1" d="M${x-4} ${y+22}v-12M${x+5} ${y+22}v-12"/><ellipse cx="${x}" cy="${y+4}" rx="13" ry="8" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4"/><path d="M${x+10} ${y}q8-14 2-22" fill="none" stroke="var(--muted)" stroke-width="3.2" stroke-linecap="round"/><circle class="r1" cx="${x+12}" cy="${y-23}" r="2.6"/><path class="d2" d="M${x-13} ${y+4}q-8 2-12 8q8 0 12-3z"/>`,
-    (x,y)=>`<g class="msway"><path class="s1" d="M${x} ${y-24}q-10 22 6 46"/><path class="r1" d="M${x} ${y-40}l12 16-12 12-12-12z"/><path class="w1" d="M${x} ${y-40}v28M${x-12} ${y-24}h24" style="fill:none;stroke:var(--warn);stroke-width:1.5"/></g>`,
-    (x,y)=>`<path class="d2" d="M${x-12} ${y-14}q12-9 24 0l-3 3h-18zM${x-7} ${y-11}h14v12h-14zM${x-10} ${y+1}h20v4h-20zM${x-4} ${y+5}h8v14h-8zM${x-11} ${y+19}h22v4h-22z"/><path class="w1" d="M${x-3.5} ${y-8}h7v7h-7z"/><path class="tf" d="M${x-18} ${y+23}q-2-6-5-8M${x-18} ${y+23}q0-7 0-10M${x+18} ${y+23}q2-6 5-8M${x+18} ${y+23}q0-7 0-10"/>`,
-    (x,y)=>`<path class="s1" style="stroke-width:3.5" d="M${x} ${y+22}q-4-18 2-30"/><circle class="blos" cx="${x-10}" cy="${y-10}" r="11"/><circle class="blos" cx="${x+8}" cy="${y-16}" r="13"/><circle class="blos" cx="${x+14}" cy="${y-2}" r="9"/><circle class="f1" cx="${x-16}" cy="${y+14}" r="1.8"/><circle class="f1" cx="${x+20}" cy="${y+18}" r="1.8"/><circle class="f1" cx="${x-4}" cy="${y+20}" r="1.8"/>`];
+  // крупные декорации: готовые рисунки, ставятся в нужную точку
+  const D=MAPART.D.map(s=>(x,y)=>`<g transform="translate(${x} ${y-2}) scale(.9)">${s}</g>`);
   const wv=(x,y,d)=>`<path class="wave" style="animation-delay:${-(d||0)}s" d="M${x-9} ${y}q4.5-4 9 0q4.5 4 9 0"/>`;
-  const cloud=(x,y,s,c)=>`<g class="mcl${c||''}"><path class="d1" transform="translate(${x} ${y}) scale(${s})" d="M0 12c0-9 14-10 16-2 4-10 22-7 20 4 10-2 12 11 2 12H4c-9 0-10-12-4-14z"/></g>`;
+  const cloud=(x,y,s,c)=>`<g class="mcl${c||''}"><g class="mcloud" transform="translate(${x+22*s} ${y+10*s}) scale(${s*.9})">${MAPART.cloud}</g></g>`;
   // небо: солнце с лучами, облака, птицы, дальние горы
-  let sky=`<defs><linearGradient id="mapsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--soft)"/><stop offset="1" style="stop-color:var(--soft);stop-opacity:0"/></linearGradient></defs>
+  let sky=`<defs><linearGradient id="mapsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--soft)"/><stop offset="1" style="stop-color:var(--soft);stop-opacity:0"/></linearGradient>${MAPART.defs}</defs>
     <rect x="0" y="0" width="${W}" height="${top+60}" fill="url(#mapsky)"/>
-    <g class="mrays"><path class="w1" style="opacity:.35" d="M296 6v12M296 62v12M262 40h12M318 40h12M272 16l8 8M312 56l8 8M272 64l8-8M312 24l8-8"/></g><circle class="w1" cx="296" cy="40" r="18"/><circle cx="296" cy="40" r="12" fill="var(--warn)" opacity=".35"/>
-    ${cloud(26,26,1.35)}${cloud(206,58,1,' b')}${cloud(120,18,.8,' b')}
+    <g class="msun"><circle cx="296" cy="42" r="34" fill="url(#mGlow)"/><g class="mrays"><path d="M296 8v10M296 66v10M262 42h10M320 42h10M272 18l7 7M313 59l7 7M272 66l7-7M313 25l7-7" stroke="#f3b33d" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></g><circle cx="296" cy="42" r="17" fill="url(#mSun)"/></g>
+    <g class="mmoon"><circle cx="296" cy="42" r="30" fill="url(#mGlow)" opacity=".5"/><circle cx="296" cy="42" r="16" fill="#f4efd9"/><circle cx="289" cy="38" r="3.4" fill="#d9d2b4" opacity=".7"/><circle cx="300" cy="48" r="2.4" fill="#d9d2b4" opacity=".7"/><circle cx="302" cy="36" r="1.6" fill="#d9d2b4" opacity=".7"/>
+      <g fill="#f6e7a8"><circle cx="40" cy="20" r="1.3"/><circle cx="96" cy="44" r="1"/><circle cx="150" cy="16" r="1.4"/><circle cx="208" cy="30" r="1"/><circle cx="248" cy="12" r="1.2"/><circle cx="330" cy="86" r="1"/><circle cx="20" cy="70" r="1.1"/></g></g>
+    ${cloud(22,22,1.25)}${cloud(196,54,.9,' b')}${cloud(112,14,.7,' b')}
     <g class="mbird"><path d="M0 70q5-6 10 0q5-6 10 0M26 60q4-5 8 0q4-5 8 0M14 84q4-5 8 0q4-5 8 0"/></g>
-    <path class="d1" d="M0 ${top-34}l34-52 28 30 34-58 46 52 30-34 44 54 34-46 52 46 58-36v60H0z"/>
-    <path class="d2" style="opacity:.2" d="M0 ${top-22}l50-34 44 22 56-40 60 36 50-26 100 42v20H0z"/>
-    <path class="d2" d="M62 ${top-86}l-6 10 5-3 3 5 4-6zM96 ${top-114}l-7 12 6-4 4 6 4-7zM216 ${top-88}l-6 11 5-3 4 5 3-6z"/>`;
+    <g opacity=".55"><path d="M0 ${top-34}l34-52 28 30 34-58 46 52 30-34 44 54 34-46 52 46 58-36v60H0z" fill="url(#mMt)"/><path d="M96 ${top-114}l-11 19 7-4 4 7 5-9 6 6zM62 ${top-86}l-8 13 6-3 3 5 4-7 4 4zM216 ${top-88}l-9 15 6-3 4 5 4-7 4 4zM294 ${top-82}l-8 11 6-3 3 4 4-5z" fill="#fff"/></g>
+    <path d="M0 ${top-22}l50-34 44 22 56-40 60 36 50-26 100 42v20H0z" fill="url(#mMt)" opacity=".4"/>`;
   // рельеф: холмы, реки с мостами, трава, цветы, камни
+  const flower=(x,y,c,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><path d="M0 2v6" stroke="#4aa873" stroke-width="1.2" stroke-linecap="round"/><g fill="${c}"><circle cx="0" cy="-2.6" r="1.9"/><circle cx="2.5" cy="-.8" r="1.9"/><circle cx="1.5" cy="2" r="1.9"/><circle cx="-1.5" cy="2" r="1.9"/><circle cx="-2.5" cy="-.8" r="1.9"/></g><circle cx="0" cy="0" r="1.3" fill="#f6d36b"/></g>`;
   let land='',over='';
   for(let i=0;i<n;i++){
     const y0=Y(i),ym=y0+dy/2;
@@ -243,9 +229,9 @@ function mapHTML(T,ths){
       if(Math.abs(xx-rx)<34)xx=xx<rx?rx-40-rnd(i,50+k)*30:rx+40+rnd(i,50+k)*30;if(xx<10||xx>350)continue;
       const kind=Math.floor(rnd(i,70+k)*6);
       land+=kind<3?`<path class="tf" d="M${xx} ${yy}q-2-6-5-8M${xx} ${yy}q0-7 0-10M${xx} ${yy}q2-6 5-8"/>`
-        :kind===3?`<circle class="f1" cx="${xx}" cy="${yy}" r="2.2"/><circle class="f2" cx="${xx+5}" cy="${yy+3}" r="1.8"/><path class="tf" d="M${xx} ${yy+2}v5"/>`
-        :kind===4?`<circle class="f3" cx="${xx}" cy="${yy}" r="2.2"/><circle class="f2" cx="${xx-5}" cy="${yy+2}" r="1.7"/>`
-        :`<ellipse class="d2" cx="${xx}" cy="${yy}" rx="6" ry="3.6"/><ellipse class="d1" cx="${xx+6}" cy="${yy+2}" rx="4" ry="2.6"/>`;
+        :kind===3?flower(xx,yy,'#f08fb5')+flower(xx+7,yy+4,'#f6c14a',.8)
+        :kind===4?flower(xx,yy,'#8fb4f5')+flower(xx-6,yy+3,'#f6f1e6',.8)
+        :`<ellipse cx="${xx}" cy="${yy}" rx="6.5" ry="4" fill="url(#mStone)"/><ellipse cx="${xx-1.5}" cy="${yy-1.2}" rx="2.6" ry="1.2" fill="#fff" opacity=".45"/><ellipse cx="${xx+7}" cy="${yy+2}" rx="4" ry="2.6" fill="url(#mStone)"/>`;
     }
   }
   let deco='';
@@ -263,15 +249,14 @@ function mapHTML(T,ths){
       ${x.full?`<path d="M${cx-9} ${cy}l6 7 12-14" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="mflag"><path class="s1" d="M${cx+17} ${cy-16}v-20"/><path class="r1" style="opacity:.9" d="M${cx+17} ${cy-36}l14 6-14 6z"/></g>`:`<text class="num" x="${cx}" y="${cy}">${i+1}</text>`}
       ${L.map((s,k)=>`<text class="lab" x="${tx}" y="${cy-(L.length>1?8:0)+k*16}" text-anchor="${left?'start':'end'}">${esc(s)}</text>`).join('')}
       <text class="sub" x="${tx}" y="${cy+(L.length>1?24:16)}" text-anchor="${left?'start':'end'}">${x.dn} из ${x.n} слов</text></g>`}).join('');
-  const done=cur>=n,tr=done?pandaWalker(endX+56,endY-22):pandaWalker(X(cur),Y(cur)-80);
+  const done=cur>=n,tr=done?pandaWalker(endX+70,endY-10):pandaWalker(X(cur),Y(cur)-80);
   return `<div class="pmap"><svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Карта тем">
     <g class="deco">${sky}${land}</g>
     <text class="tzh" x="180" y="${top-112}">路</text><text class="title" x="180" y="${top-92}">Путь по темам ${LVNAME[T]}</text>
     <path class="roadedge" d="${road}"/><path class="road" d="${road}"/>${walked?`<path class="walked" d="${walked}"/>`:''}<path class="dash" d="${road}"/>
     <g class="deco">${over}${deco}</g>
-    <g class="deco" transform="translate(${endX} ${endY+22})"><ellipse cx="0" cy="34" rx="52" ry="8" fill="#000" opacity=".1"/><path class="a1" d="M-38 -8q38 -26 76 0l-8 6h-60zM-29 -32q29 -22 58 0l-6 6h-46zM-19 -54q19 -18 38 0l-5 6h-28z"/><path class="d2" d="M-27 -2h54v36h-54zM-20 -26h40v18h-40zM-12 -48h24v16h-24z"/><path class="w1" d="M-7 12h14v22h-14zM-17 -22h8v9h-8zM9 -22h8v9h-8zM-4 -44h8v8h-8z"/><path class="s1" d="M0 -54v-22"/><g class="mflag"><path class="r1" style="opacity:.95" d="M0 -76l18 8-18 8z"/></g>
-      <g class="msway"><path class="s1" d="M-34 -4v6"/><ellipse class="r1" cx="-34" cy="10" rx="5" ry="7"/></g><g class="msway" style="animation-delay:-1s"><path class="s1" d="M34 -4v6"/><ellipse class="r1" cx="34" cy="10" rx="5" ry="7"/></g></g>
-    <text class="title" x="180" y="${endY+80}">${done?'Все темы уровня пройдены':'Финиш: '+LVNAME[T]}</text>
+    <g class="deco" transform="translate(${endX} ${endY+34}) scale(.82)">${MAPART.big}</g>
+    <text class="title" x="180" y="${endY+92}">${done?'Все темы уровня пройдены':'Финиш: '+LVNAME[T]}</text>
     ${nodes}${tr}</svg></div>`;
 }
 

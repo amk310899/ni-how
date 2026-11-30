@@ -148,6 +148,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .pmap .rail2{fill:none;stroke:var(--bad);stroke-width:1.6;opacity:.6}
 .pmap .title{font:700 15px var(--font-ui);fill:var(--ink);text-anchor:middle}
 .pmap .tzh{font:400 26px var(--font-zh);fill:var(--accent);text-anchor:middle}
+.pmap .tf{stroke:#4aa873;opacity:.8}
+.pmap .mmoon{display:none}
+:root[data-theme="dark"] .pmap .msun{display:none}
+:root[data-theme="dark"] .pmap .mmoon{display:block}
+:root[data-theme="dark"] .pmap .mcloud{opacity:.5}
+:root[data-theme="dark"] .pmap .deco{filter:saturate(.9) brightness(.92)}
 /* лёгкое движение на карте */
 .pmap .trav{animation:trav 1.6s ease-in-out infinite}
 @keyframes trav{50%{transform:translateY(-4px)}}
