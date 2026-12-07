@@ -367,6 +367,7 @@ document.addEventListener('click',e=>{
   if(g==='home'){go('home');return}
   if(g==='tab'){vRewards(b.dataset.tab);return}
   if(g==='blitz'){go('blitz');return}
+  if(g==='ap'){go('ap');return}
   if(g==='wodopen'){openWord(b.dataset.hz);return}
   if(g==='wodadd'){if(bkAdd(b.dataset.hz)){b.outerHTML='<span class="chip">в моих словах</span>';checkAch();save()}return}
   if(g==='fxtry'){fxBurst(b.dataset.id);return}
@@ -381,3 +382,59 @@ document.addEventListener('click',e=>{
   if(g==='mapmode'){state.listView=!state.listView;save();go('home');return}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('mnode')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* ---------- личные тренировки по урокам учебника ---------- */
+const apTitle=()=>String.fromCharCode(...AP.title.map(c=>c^7));
+let apOpen='';
+function vAp(){
+  const row=l=>{const r=state.ap[l.id]||{},open=apOpen===l.id;
+    const list=!open?'':`<div class="dict">${l.w.map(h=>WM.get(h)).filter(Boolean).map(w=>`<div class="drow"><span class="hz">${esc(w.hz)}</span><span class="py">${esc(w.py)}</span><span class="ru">${esc(w.ru)}</span></div>`).join('')}</div>
+      ${l.gr.map(g=>`<div class="gnote"><b>${linkHz(g.t)}</b> <span class="muted">${esc(g.m)}</span><div class="small">${linkHz(g.r)}</div></div>`).join('')}`;
+    return `<div class="aprow"><div class="apt"><b>Урок ${l.n}${l.t?'. '+esc(l.t):''}</b><span class="muted small">${l.w.length} слов${l.gr.length?' · '+l.gr.length+' структур':''}${r.n?' · пройдено раз: '+r.n+' · лучший результат '+r.best+'%':''}</span></div>
+      <div class="row"><button class="btn sm primary" data-act="apgo" data-id="${l.id}" data-mode="all">${l.gr.length?'Всё вместе':'Тренировать'}</button>${l.gr.length?`<button class="btn sm" data-act="apgo" data-id="${l.id}" data-mode="w">Слова</button><button class="btn sm" data-act="apgo" data-id="${l.id}" data-mode="g">Структуры</button>`:''}<button class="btn sm ghost" data-act="aplist" data-id="${l.id}">${open?'Скрыть список':'Список'}</button></div>${list}</div>`};
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><h1>${esc(apTitle())}</h1><button class="btn ghost sm" data-act="apback">К тренировкам</button></div>
+    <div class="card"><p class="muted" style="margin:0 0 10px">Слова и структуры по урокам учебника. Каждый запуск собирает новый набор заданий: выбор перевода, пары, аудирование, набор с клавиатуры, пропуски и сборка предложений. Слова с ошибками попадаются чаще.</p>
+      <div class="row"><button class="btn primary" data-act="apgo" data-id="mix" data-mode="all">Случайная смесь по всем урокам</button></div></div>
+    ${['HSK 3','HSK 4'].map(g=>`<div class="card"><h3>${g} · уроки ${g==='HSK 3'?'11–20':'1–10'}</h3>${AP.L.filter(l=>l.g===g).map(row).join('')}</div>`).join('')}`;
+  H.apback=()=>go('train');
+  H.aplist=b=>{apOpen=apOpen===b.dataset.id?'':b.dataset.id;const y=document.getElementById('main').scrollTop;vAp();document.getElementById('main').scrollTop=y};
+  H.apgo=b=>apRun(b.dataset.id,b.dataset.mode);
+}
+function apRun(id,mode){
+  const mix=id==='mix',Ls=mix?AP.L:[AP.L.find(l=>l.id===id)];
+  const ws=[...new Set(Ls.flatMap(l=>l.w))].map(h=>WM.get(h)).filter(Boolean),grs=Ls.flatMap(l=>l.gr);
+  if(!grs.length&&mode==='g')mode='all';
+  const items=[];
+  if(mode!=='g'){
+    // слова: сначала те, где уже были ошибки, остальные случайно
+    const pick=shuffle(ws).sort((a,b)=>errs(b)-errs(a)).slice(0,mode==='w'||!grs.length?10:7);
+    pick.forEach((w,i)=>{const k=i%4;items.push(k===0?{type:'mc',dir:'zr',w}:k===1?{type:'mc',dir:'rz',w}:k===2&&canListen()?{type:'listen',w}:k===3&&state.typed?{type:'typed',w}:{type:'mc',dir:i%2?'rz':'zr',w})});
+    const pw=shuffle(ws).slice(0,5);if(pw.length>=3)items.push({type:'pairs',ws:pw,tries:2});
+    pickSents(pick,new Set(pick.map(w=>w.hz)),mode==='w'||!grs.length?4:2).forEach((s,k)=>{const w=pick.find(x=>s.zh.includes(x.hz));
+      items.push(k%3===0&&w?{type:'gap',w,s,opts:[w.hz].concat(distract(w,3).map(x=>x.hz).filter(h=>!s.zh.includes(h))).slice(0,4)}:{type:'build',dir:k%2?'rz':'zr',s})});
+  }
+  const gs=mode==='w'?[]:mix?shuffle(grs).slice(0,3):grs;
+  if(gs.length){
+    const keys=[...new Set(AP.L.flatMap(l=>l.gr).flatMap(g=>g.k))].filter(q=>WM.get(q));
+    gs.forEach((g,gi)=>{shuffle(g.x.map(x=>({zh:x[0],ru:x[1],lv:4}))).slice(0,mode==='g'?2:1).forEach((s,k)=>{
+      const key=g.k.find(q=>s.zh.includes(q)&&WM.get(q)),t=(gi+k)%3;
+      if(t===0&&key)items.push({type:'gap',gram:true,w:WM.get(key),s,opts:[key].concat(shuffle(keys.filter(q=>q!==key&&!s.zh.includes(q)&&!g.k.includes(q))).slice(0,3))});
+      else if(t===1&&state.typed&&s.zh.length<=6)items.push({type:'stype',s});
+      else items.push({type:'build',dir:(gi+k)%2?'zr':'rz',s})})});
+  }
+  const L=Ls[0],name=mix?'смесь':'урок '+L.n,start=()=>runTasks({title:apTitle()+' · '+name,items:mixTypes(items),retry:true,exam:false,
+    onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{save();go('ap')},
+    onDone:(res,sres,log)=>{const ok=log.filter(x=>x.ok).length,pct=log.length?Math.round(100*ok/log.length):0,r=state.ap[id]||{n:0,best:0};
+      state.ap[id]={n:r.n+1,best:Math.max(r.best,pct)};addXP(10);save();
+      view.innerHTML=`<div class="card next"><div class="eyebrow">${esc(apTitle())} · ${name}</div><div class="score">${pct}%</div><p class="muted">Верных ответов: ${ok} из ${log.length}. Лучший результат: ${state.ap[id].best}%.</p>
+        <div class="row"><button class="btn primary big" data-act="apagain">Ещё раз, с новым набором</button><button class="btn ghost" data-act="apback">К урокам</button></div></div>`;
+      H={apagain:()=>apRun(id,mode),apback:()=>go('ap')};if(pct>=90)fxBurst(state.fx||'star')}});
+  if(!gs.length||mix){start();return}
+  // перед заданиями на структуры короткая памятка
+  taskOn=false;
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><div class="eyebrow">${esc(apTitle())} · ${name} · структуры</div><button class="btn ghost sm" data-act="apback">Выйти</button></div>
+    ${gs.map(g=>`<div class="card"><h3 style="margin:0 0 4px">${linkHz(g.t)}</h3><div class="muted">${esc(g.m)}</div><p style="margin:8px 0">${linkHz(g.r)}</p>${g.x.map(exHTML).join('')}</div>`).join('')}
+    <div class="row"><button class="btn primary big" data-act="apstart">К заданиям</button></div>`;
+  document.getElementById('main').scrollTop=0;
+  H={apstart:start,apback:()=>go('ap')};
+}

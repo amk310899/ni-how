@@ -496,6 +496,8 @@ function rebuild(custom){
   const ti=x=>{const i=THO.indexOf(x);return i<0?99:i};
   ALL.sort((a,b)=>a.lv-b.lv||ti(a.th)-ti(b.th)||a.f-b.f||a.i-b.i);
   WM=new Map(ALL.map(w=>[w.hz,w]));
+  // слова из личных тренировок, которых нет в основном словаре: доступны заданиям и карточкам, в уроки не попадают
+  AP.w.forEach((a,i)=>{if(!WM.has(a[0]))WM.set(a[0],{hz:a[0],py:a[1],ru:a[2],th:'M',lv:4,f:99999,i:90000+i,ap:true})});
 }
 rebuild([]);
 const SENT=S.map((s,i)=>({i,zh:s[0],ru:s[1],lv:Math.max(...s[0].map(t=>WM.get(t)?WM.get(t).lv:1))}));
@@ -586,7 +588,7 @@ function hearts(full){
 document.addEventListener('DOMContentLoaded',()=>{syncUI();
   document.getElementById('thm').onclick=()=>{UI.theme=UI.theme==='light'?'dark':'light';smoothUI()};
   document.getElementById('pkm').onclick=()=>{UI.pick=!UI.pick;smoothUI();if(UI.pick)hearts()}});
-const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,char:'',pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
+const fresh=()=>({v:1,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,ap:{},char:'',pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
 let sessNoAudio=false;
 const canListen=()=>!state.noAudio&&!sessNoAudio&&('speechSynthesis' in window);
 function tick(kind,n){const d=today(),x=state.days[d]||(state.days[d]=[0,0,0,0,0]);x[kind]=(x[kind]||0)+n;for(const k of Object.keys(state.days))if(+k<d-120)delete state.days[k]}
@@ -753,9 +755,9 @@ let H={};
 let taskOn=false;
 function go(name,arg){
   current=name;H={};taskOn=false;applyLook();
-  const nav={cards:'train',write:'train',dialog:'train',grammar:'home',gram:'home',sim:'home',blitz:'train',rewards:'home',listen:'train',lesson:'home',exam:'home',review:'home',screen:'home',pick:'home'}[name]||name;
+  const nav={cards:'train',write:'train',dialog:'train',grammar:'home',gram:'home',sim:'home',ap:'train',blitz:'train',rewards:'home',listen:'train',lesson:'home',exam:'home',review:'home',screen:'home',pick:'home'}[name]||name;
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.nav===nav)));
-  ({blitz:vBlitz,rewards:vRewards,train:vTrain,cards:vCards,write:vWrite,dialog:d=>showDialog(d,()=>go('train')),grammar:vGrammar,gram:vGram,sim:vSim,listen:vListen,home:vHome,pick:vPick,screen:vScreen,lesson:vLesson,exam:vExam,review:vReview,dict:vDict,settings:vSettings})[name](arg);
+  ({ap:vAp,blitz:vBlitz,rewards:vRewards,train:vTrain,cards:vCards,write:vWrite,dialog:d=>showDialog(d,()=>go('train')),grammar:vGrammar,gram:vGram,sim:vSim,listen:vListen,home:vHome,pick:vPick,screen:vScreen,lesson:vLesson,exam:vExam,review:vReview,dict:vDict,settings:vSettings})[name](arg);
   document.getElementById('main').scrollTop=0;
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(state.level===null&&b.dataset.nav!=='settings'){go('pick');return}go(b.dataset.nav)});
@@ -1549,6 +1551,7 @@ function vTrain(){
   const src=sources();
   const btns=act=>src.map(s=>`<button class="btn" data-act="${act}" data-k="${s.k}" ${s.ws.length?'':'disabled'}>${s.t} · ${s.ws.length}</button>`).join('');
   view.innerHTML=`<div><h1>Тренировка</h1><p class="muted">Свободная практика. На статус слов и экзамены не влияет, но «Не помню» добавляет слову ошибку.</p></div>
+  <div class="card side"><div class="eyebrow">По учебнику</div><h3>${esc(apTitle())}</h3><p class="muted">Слова и структуры по урокам: HSK 3, уроки 11–20, и HSK 4, уроки 1–10. Задания каждый раз разные.</p><div class="row"><button class="btn primary" data-g="ap">Открыть</button></div></div>
   <div class="card side"><div class="eyebrow">Блиц</div><h3>60 секунд на скорость</h3><p class="muted">Слово и четыре перевода, сколько успеешь за минуту. Рекорд: ${state.blitz||0}.</p><div class="row"><button class="btn primary" data-g="blitz">Начать блиц</button></div></div>
   <div class="card side"><div class="eyebrow">Карточки</div><h3>Повтор по карточкам</h3><p class="muted">С одной стороны иероглиф, с другой пиньинь и перевод. По 20 карточек за раз.</p><div class="row">${btns('cards')}</div></div>
   <div class="card side"><div class="eyebrow">Аудирование</div><h3>Слушаем и выбираем перевод</h3><p class="muted">Иероглиф не показывается, только звук. По 10 слов за раз. Нужен китайский голос в браузере.</p><div class="row">${state.noAudio?'<span class="muted">Включён режим без аудирования, выключи его в настройках.</span>':btns('listen')}</div></div>
