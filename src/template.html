@@ -589,7 +589,7 @@ function hearts(full){
 document.addEventListener('DOMContentLoaded',()=>{syncUI();
   document.getElementById('thm').onclick=()=>{UI.theme=UI.theme==='light'?'dark':'light';smoothUI()};
   document.getElementById('pkm').onclick=()=>{UI.pick=!UI.pick;smoothUI();if(UI.pick)hearts()}});
-const fresh=()=>({v:1,boss:{},chest:0,boost:0,noHearts:false,pbest:0,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,ap:{},char:'',pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
+const fresh=()=>({v:1,acc:{},xlife:0,boss:{},chest:0,boost:0,noHearts:false,pbest:0,level:null,st:{},scr:{},batch:[],relearn:[],srs:{},err:{},typed:true,custom:[],flags:[],days:{},dlg:{},gr:{},examLater:0,lastBackup:0,bkNag:0,bkAsked:false,autoBackup:false,noAudio:false,ts:0,ap:{},char:'',pskin:'',ui:null,xp:0,coins:0,goal:50,ach:{},own:[],skin:'',bg:'',fx:'',blitz:0,resume:null,rate:1,bigHz:false,listView:false,stat:{},wk:null});
 let sessNoAudio=false;
 const canListen=()=>!state.noAudio&&!sessNoAudio&&('speechSynthesis' in window);
 function tick(kind,n){const d=today(),x=state.days[d]||(state.days[d]=[0,0,0,0,0]);x[kind]=(x[kind]||0)+n;for(const k of Object.keys(state.days))if(+k<d-120)delete state.days[k]}
@@ -1104,9 +1104,9 @@ function runTasks(o){
   taskOn=true;
   let items=o.items.slice(),pos=0,total=items.length,done=0,lastPct=0;const sres=[],log=[];
   const res=new Map();
-  let lives=o.hearts?(o.init&&o.init.lives)||3:0,combo=o.init&&o.init.combo||0;
-  const hud=()=>(o.hearts?`<span class="lives" aria-label="Жизни: ${lives} из 3">${'<i></i>'.repeat(lives)}${'<i class="off"></i>'.repeat(3-lives)}</span>`:'')+(combo>=3?`<span class="combo">x${combo>=6?3:2}</span>`:'');
-  const fail=()=>{taskOn=false;view.innerHTML=`<div class="card next"><div class="eyebrow">${o.boss?'Босс устоял':'Жизни закончились'}</div><h2>Попробуй ещё раз</h2><p class="muted">На занятие даётся три жизни, ошибка отнимает одну. Пять верных ответов подряд возвращают жизнь.${o.boss?'':' Выученное не пропало: слова показывать заново не будем, начнём сразу с заданий. Жизни можно выключить в настройках.'}</p><div class="row"><button class="btn primary big" data-act="again">Попробовать ещё раз</button><button class="btn ghost" data-act="home2">На главную</button></div></div>`;H={again:o.onFail,home2:()=>go('home')}};
+  let lives=o.hearts?(o.init&&o.init.lives)||3+(state.xlife&&o.newSet&&o.newSet.size?1:0):0,combo=o.init&&o.init.combo||0;
+  const hud=()=>(o.hearts?`<span class="lives" aria-label="Жизни: ${lives} из 3">${'<i></i>'.repeat(lives)}${'<i class="off"></i>'.repeat(Math.max(0,3-lives))}</span>`:'')+(combo>=3?`<span class="combo">x${combo>=6?3:2}</span>`:'');
+  const fail=()=>{taskOn=false;view.innerHTML=`<div class="card next"><div class="eyebrow">${o.boss?'Босс устоял':'Жизни закончились'}</div><h2>Попробуй ещё раз</h2>${cheerHTML('fail')}<p class="muted">На занятие даётся три жизни, ошибка отнимает одну. Пять верных ответов подряд возвращают жизнь.${o.boss?'':' Выученное не пропало: слова показывать заново не будем, начнём сразу с заданий. Жизни можно выключить в настройках.'}</p><div class="row"><button class="btn primary big" data-act="again">Попробовать ещё раз</button><button class="btn ghost" data-act="home2">На главную</button></div></div>`;H={again:o.onFail,home2:()=>go('home')}};
   if(o.init){pos=o.init.pos;done=o.init.done;total=o.init.total;(o.init.res||[]).forEach(x=>res.set(x[0],x[1]));(o.init.log||[]).forEach(x=>log.push(x))}
   function next(){
     if(pos>=items.length){o.onDone(res,sres,log);return}
@@ -1116,6 +1116,7 @@ function runTasks(o){
     const head=`<div class="row" style="justify-content:space-between"><div class="row" style="gap:8px">${buddyHTML()}<div class="eyebrow">${esc(o.title)}</div></div><div class="row"><span class="hud" id="hud">${hud()}</span><span class="muted small">${done} из ${total}</span><button class="btn ghost" data-act="quit" style="min-height:40px;padding:8px 14px">Выйти</button></div></div>${o.boss?`<div class="boss"><svg viewBox="0 0 120 130" aria-hidden="true">${o.boss.svg}</svg><div><b>${esc(o.boss.name)}</b><div class="hp" role="img" aria-label="Здоровье босса: ${total-done} из ${total}"><i style="width:${100*(total-done)/total}%"></i></div></div></div>`:`<div class="prog"><i style="--from:${lastPct}%;width:${100*done/total}%"></i></div>`}`;
     lastPct=100*done/total;
     ({mc,build,typed,stype,listen,pairs,gap,odd,tone})[it.type](it,head);
+    if(pos===0&&!log.length)bsay(o.boss?'boss':'start');
   }
   function settle(it,ok,html,canMine){
     if(!ok)pkRun=0;
@@ -1126,6 +1127,8 @@ function runTasks(o){
     if(ok&&o.hearts&&combo%5===0&&lives<3){lives++;toast('Комбо '+combo+': жизнь возвращена')}
     const xpv=(XPV[it.type]||2)*(it.hinted?.5:1)*(o.exam?1.5:1)*(combo>=6?3:combo>=3?2:1)*(state.boost&&o.newSet&&o.newSet.size?2:1);tick(4,1);
     const hudUp=()=>{const h=document.getElementById('hud');if(h)h.innerHTML=hud()};hudUp();buddy(ok?(combo>=3?'combo':'yay'):'sad');
+    if(o.boss&&ok){const bs=view.querySelector('.boss');if(bs){bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit')}}
+    if(!ok)bsay(o.hearts&&lives===1?'last':'no');else if(combo===3||combo===6||combo%10===0)bsay('combo');else if(Math.random()<.35)bsay('ok');
     if(ok){tick(3,1);if(it.type==='typed'||it.type==='stype')gStat('typed');if(it.type==='build'&&!it.hinted)gStat('build');addXP(xpv);if(state.fx)fxBurst(state.fx)}
     let requeued=false;
     if(!ok&&o.retry&&(it.tries||0)<2){items.push(Object.assign({},it,{tries:(it.tries||0)+1}));requeued=true}else done++;
@@ -1371,7 +1374,7 @@ function vLesson(arg){
     let answered=false;
     H.qpick=b=>{if(answered)return;answered=true;const ok=b.dataset.k===w.hz;
       view.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k===w.hz)x.classList.add('ok')});if(!ok)b.classList.add('no');
-      if(ok)addXP(1);buddy(ok?'yay':'sad');auto(w.hz);
+      if(ok)addXP(1);buddy(ok?'yay':'sad');bsay(ok?'ok':'no');auto(w.hz);
       const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'no');
       fb.innerHTML=`<div><b>${ok?'Верно':'Неверно'}</b><div><span class="zh">${esc(w.hz)}</span> <span class="py">${esc(w.py)}</span> · ${esc(w.ru)}</div></div><div class="row"><button class="btn primary" data-act="qnext">Дальше</button></div>`;
       view.querySelector('.task').appendChild(fb);fb.querySelector('button').focus({preventScroll:true});fb.scrollIntoView({block:'nearest'})};
@@ -1396,13 +1399,13 @@ function vLesson(arg){
   const runL=(items,init)=>{
     runTasks({title:'Урок: задания',items,init,retry:true,newSet,exam:false,hearts:!state.noHearts,onFail:startTasks,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{save();go('home')},
      onStep:s=>{state.resume={ws:ws.map(w=>w.hz),th:arg&&arg.th||'',items:ser(s.items),pos:s.pos,done:s.done,total:s.total,res:s.res,log:s.log,lives:s.lives,combo:s.combo};save()},onDone:(res,sres,log)=>{
-      state.resume=null;state.boost=0;state.chest=Math.max(state.chest||0,log.every(x=>x.ok)?2:1);addXP(10);
+      state.resume=null;state.boost=0;state.xlife=0;state.chest=Math.max(state.chest||0,log.every(x=>x.ok)?2:1);addXP(10);
       for(const w of ws){setSt(w,'l');if(!state.batch.includes(w.hz))state.batch.push(w.hz)}
       state.relearn=state.relearn.filter(h=>!newSet.has(h));tick(0,ws.length);save();
       const dlg=pickDialog(ws);const fin=()=>{
       const miss=ws.filter(w=>res.get(w.hz)===false);
       const pool=examPool().length,more=queue().length>0,due=examDueNow(more);
-      view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Урок пройден</div><h2>${ws.length} слов изучено</h2>${pkZh()}${chestHTML()}
+      view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Урок пройден</div><h2>${ws.length} слов изучено</h2>${cheerHTML('done')}${pkZh()}${chestHTML()}
         <p class="muted">${miss.length?'С первого раза не получились: '+miss.map(w=>esc(w.hz)).join('、')+'. ':''}${due?'Набралось '+pool+' слов: пора на мини-экзамен.':(pool>=EXAM?'Экзамен отложен, ждут экзамена: '+pool+' слов.':'До мини-экзамена осталось '+(EXAM-pool)+' слов.')}</p>
         <div class="row"><button class="btn primary big" data-act="cont">${due?'К экзамену':'Следующий урок'}</button>${due&&more?'<button class="btn" data-act="later">Потом, следующий урок</button>':''}${bossReady().slice(0,1).map(th=>`<button class="btn" data-g="boss" data-th="${th}">Босс темы «${esc(TH[th])}»</button>`).join('')}<button class="btn ghost" data-act="home2">На главную</button></div></div>`;
       const nextL=()=>go('lesson',arg&&arg.th&&themeQueue(arg.th).length?arg:undefined);

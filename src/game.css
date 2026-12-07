@@ -219,3 +219,107 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .opts.one{grid-template-columns:1fr}
 .dl .sp.av{background:none;border-radius:0;height:40px}
 .dl .sp.av svg{width:36px;height:40px}
+/* ---------- новые палитры, фоны, эффекты ---------- */
+:root[data-skin="azure"],:root[data-pick][data-skin="azure"]{--bg:#f1f7fd;--surface:#ffffff;--line:#cfe0f0;--accent:#1c6fb8;--accent-ink:#ffffff;--soft:#dcecfa}
+:root[data-skin="azure"][data-theme="dark"],:root[data-pick][data-skin="azure"][data-theme="dark"]{--bg:#0b131c;--surface:#111c28;--line:#223549;--accent:#7cc0f7;--accent-ink:#06223a;--soft:#143049}
+:root[data-skin="tea"],:root[data-pick][data-skin="tea"]{--bg:#f7f8ec;--surface:#fffffa;--line:#dfe3bf;--accent:#5d6a17;--accent-ink:#ffffff;--soft:#eef0d6}
+:root[data-skin="tea"][data-theme="dark"],:root[data-pick][data-skin="tea"][data-theme="dark"]{--bg:#12140a;--surface:#1b1d10;--line:#383c1e;--accent:#c9d66b;--accent-ink:#262b05;--soft:#30351a}
+:root[data-skin="sunset"],:root[data-pick][data-skin="sunset"]{--bg:#fff6ef;--surface:#ffffff;--line:#f2d8c4;--accent:#b84c14;--accent-ink:#ffffff;--soft:#fde6d3}
+:root[data-skin="sunset"][data-theme="dark"],:root[data-pick][data-skin="sunset"][data-theme="dark"]{--bg:#190f09;--surface:#24150d;--line:#4a2c1a;--accent:#ff9d5c;--accent-ink:#3a1602;--soft:#472611}
+:root[data-bg="stars"] body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%237d8aa0' fill-opacity='.34'%3E%3Ccircle cx='20' cy='30' r='1.4'/%3E%3Ccircle cx='90' cy='18' r='1'/%3E%3Ccircle cx='130' cy='70' r='1.8'/%3E%3Ccircle cx='60' cy='96' r='1.1'/%3E%3Ccircle cx='24' cy='130' r='1.5'/%3E%3Ccircle cx='108' cy='136' r='1'/%3E%3Cpath d='M70 50l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z'/%3E%3Cpath d='M140 120l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-bg="coinsbg"] body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%237d8aa0' stroke-opacity='.2' stroke-width='1.4'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Crect x='24' y='24' width='12' height='12'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Crect x='84' y='84' width='12' height='12'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-bg="fans"] body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='90'%3E%3Cg fill='none' stroke='%237d8aa0' stroke-opacity='.2' stroke-width='1.3'%3E%3Cpath d='M20 70A50 50 0 0 1 120 70M70 70L20 70M70 70L120 70M70 70L70 20M70 70L35 35M70 70L105 35M70 70L48 25M70 70L92 25'/%3E%3Cpath d='M48 70A22 22 0 0 1 92 70'/%3E%3C/g%3E%3C/svg%3E")}
+.fx-snow{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 6px #cfe6ff}
+.fx-hao{font-style:normal;font-family:var(--font-zh);font-size:30px;font-weight:700;color:#e4483c;line-height:1;text-shadow:0 1px 0 #fff}
+.fx-lantern{width:18px;height:22px;border-radius:45% 45% 40% 40%;background:radial-gradient(circle at 50% 60%,#ffd27a,#e4483c 75%);box-shadow:0 0 12px #ff9d5c}
+/* ---------- магазин: витрина, вкладки, редкость ---------- */
+.showcase{position:relative;display:flex;gap:16px;align-items:center;padding:16px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%,var(--soft),var(--surface) 70%)}
+.stage{flex:none;width:132px;height:142px;border-radius:16px;border:0;padding:6px;background:radial-gradient(circle at 50% 78%,var(--surface),transparent 70%);cursor:pointer}
+.stage svg{width:100%;height:100%;display:block}
+.sinfo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.purse{font-size:26px;font-weight:800;display:flex;align-items:center;gap:8px}.purse .coin{width:22px;height:22px}
+.stabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;min-height:40px;display:inline-flex;gap:6px;align-items:center;transition:background .2s,color .2s,transform .15s}
+.stabs button i{font-style:normal;font-weight:500;font-size:12px;opacity:.7}
+.stabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stabs button:active{transform:scale(.95)}
+.sitem{position:relative;transition:transform .18s,box-shadow .18s;animation:rise .3s backwards}
+.sitem:nth-child(2){animation-delay:.03s}.sitem:nth-child(3){animation-delay:.06s}.sitem:nth-child(4){animation-delay:.09s}.sitem:nth-child(n+5){animation-delay:.12s}
+.sitem:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.sitem.r-rare{border-color:#4d8fd6}.sitem.r-epic{border-color:#9a5fd6}.sitem.r-leg{border-color:#e2a52c;background:linear-gradient(160deg,rgba(242,193,78,.14),var(--surface) 55%)}
+.rar{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:#fff}
+.rar.rare{background:#3f7fc4}.rar.epic{background:#8a4fc6}.rar.leg{background:#c98a12}
+.worn{position:absolute;top:6px;right:6px;z-index:1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.lack{font-size:12px;color:var(--muted);text-align:center}
+.sitem:not(.own) .sprev.ch svg{filter:saturate(.75)}
+.sprev.fxp{background:radial-gradient(circle at 50% 40%,var(--soft),transparent 75%)}
+.sitem.r-leg .sprev.ch{background:radial-gradient(circle at 50% 60%,rgba(242,193,78,.35),var(--soft) 75%)}
+.sitem.r-leg::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);background-size:250% 100%;animation:shine 3.6s linear infinite}
+@keyframes shine{0%{background-position:120% 0}60%,100%{background-position:-130% 0}}
+@media (max-width:600px){.stage{width:104px;height:112px}.purse{font-size:22px}}
+/* ---------- реплики ---------- */
+.bubble{display:inline-flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1px solid var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.18);text-align:left;max-width:240px}
+.bubble b{font-family:var(--font-zh);font-size:18px;font-weight:600;line-height:1.2}
+.bubble i{font-style:normal;font-size:12px;color:var(--muted);line-height:1.25}
+.bubble.live{position:absolute;z-index:5;left:46px;top:-4px;width:max-content;max-width:min(250px,68vw);animation:bubin .25s cubic-bezier(.3,1.5,.5,1) backwards;pointer-events:none}
+#showcase .bubble.live{left:120px;top:8px}
+@keyframes bubin{from{opacity:0;transform:translateY(6px) scale(.8)}}
+.cheer{display:flex;align-items:flex-end;gap:8px;justify-content:center}
+.chr.big{display:inline-block;width:96px;height:104px}.chr.big svg{width:100%;height:100%}
+button.buddy{border:0;background:none;padding:0;cursor:pointer}
+/* ---------- живые персонажи: дыхание, моргание, хвост, уши ---------- */
+.chr [class^="c-"]{transform-box:fill-box}
+.chr .c-body{transform-origin:50% 100%;animation:cbreath 3.2s ease-in-out infinite}
+.chr .c-head{transform-origin:50% 90%;animation:chead 5.5s ease-in-out infinite}
+.chr .c-eye{transform-origin:50% 50%;animation:cblink 4.6s infinite}
+.chr .c-eye+.c-eye{animation-delay:.02s}
+.chr .c-tail{transform-origin:10% 90%;animation:ctail 2.4s ease-in-out infinite}
+.chr .c-ear{transform-origin:50% 100%;animation:cear 6.5s ease-in-out infinite}
+.chr .c-ear+.c-ear{animation-delay:.25s}
+.chr .c-prop{transform-origin:10% 100%;animation:cprop 4s ease-in-out infinite}
+.chr .c-whisk{transform-origin:50% 0;animation:cbreath 2.6s ease-in-out infinite}
+.chr .c-arm{transform-origin:50% 0}
+@keyframes cbreath{50%{transform:scaleY(1.025) scaleX(.992)}}
+@keyframes chead{0%,40%,100%{transform:none}50%{transform:rotate(-2.5deg) translateY(.6px)}62%{transform:rotate(2.5deg) translateY(.6px)}74%{transform:none}}
+@keyframes cblink{0%,92%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
+@keyframes ctail{50%{transform:rotate(7deg)}}
+@keyframes cear{0%,86%,100%{transform:none}90%{transform:rotate(-9deg)}95%{transform:rotate(5deg)}}
+@keyframes cprop{50%{transform:rotate(2.4deg)}}
+.buddy{position:relative}
+.buddy.yay .c-arm,.chr.happy .c-arm{animation:carm .5s ease-in-out 2}
+.buddy.yay .c-tail,.buddy.combo .c-tail,.chr.happy .c-tail{animation:ctail .35s ease-in-out infinite}
+.buddy.sad .c-head{animation:csad .9s ease-in-out}
+.buddy.sad .c-ear{animation:ceardrop .9s ease-in-out}
+.chr.happy{animation:bdyay .9s ease-in-out 3}
+@keyframes carm{50%{transform:rotate(-14deg) translateY(-3px)}}
+@keyframes csad{30%,70%{transform:rotate(7deg) translateY(2.4px)}}
+@keyframes ceardrop{30%,70%{transform:rotate(14deg)}}
+@keyframes bdcombo{20%{transform:translateY(-13px) rotate(-12deg) scale(1.15)}45%{transform:translateY(-2px) rotate(8deg) scale(1.08)}70%{transform:translateY(-9px) rotate(-4deg) scale(1.1)}}
+.stage:active svg{transform:scale(.94)}.stage svg{transition:transform .15s}
+/* ---------- движение в интерфейсе ---------- */
+#view>.card{animation:rise .34s cubic-bezier(.2,.7,.3,1) backwards}
+#view>.card:nth-child(3){animation-delay:.05s}#view>.card:nth-child(4){animation-delay:.1s}#view>.card:nth-child(n+5){animation-delay:.15s}
+.btn,.opt,.pair,.tile{transition:transform .12s ease,background .2s,border-color .2s,box-shadow .2s}
+.btn:active,.opt:active,.pair:active,.tile:active{transform:scale(.96)}
+.opt.no,.pair.no{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+.lives i{transition:background .3s,transform .3s}.lives i.off{animation:heartpop .5s}
+@keyframes heartpop{0%{transform:scale(1.7)}60%{transform:scale(.7)}}
+.lives i:not(.off):last-of-type{animation:heartbeat 1.6s ease-in-out infinite}
+@keyframes heartbeat{12%{transform:scale(1.18)}24%{transform:scale(1)}}
+.boss svg{animation:bossfloat 2.6s ease-in-out infinite}
+@keyframes bossfloat{50%{transform:translateY(-3px) rotate(-2deg)}}
+.boss.hit svg{animation:bosshit .45s}
+.boss.hit .hp i{filter:brightness(1.8)}
+@keyframes bosshit{20%{transform:translateX(7px) rotate(8deg);filter:brightness(2)}50%{transform:translateX(-5px) rotate(-5deg)}80%{transform:translateX(2px)}}
+.chestcard .chest{animation:chestwob 2.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes chestwob{0%,70%,100%{transform:none}76%{transform:rotate(-6deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+.chestcard.open .chest{animation:chestpop .5s}
+@keyframes chestpop{40%{transform:scale(1.25) translateY(-4px)}}
+.purse span,.bscore{display:inline-block;animation:pulse .4s}
+.fb{animation:rise .25s backwards}
+.prog i{transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.combo{animation:combopop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes combopop{from{transform:scale(.3) rotate(-20deg)}}
+.pmap .trav.chr .c-body{animation-duration:2.4s}

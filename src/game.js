@@ -47,7 +47,10 @@ const SKINS=[
   {id:'lantern',t:'Красный фонарь',zh:'红',p:300,sw:['#b93223','#fbe1dc','#261715','#ff8a73']},
   {id:'ink',t:'Тушь и рисовая бумага',zh:'墨',p:350,sw:['#2a2a2a','#f4f2ea','#1b1b1b','#e8e3d3']},
   {id:'gold',t:'Императорское золото',zh:'金',p:500,sw:['#8f6200','#f6e7bd','#211c11','#f2c14e']},
-  {id:'plum',t:'Цветущая слива',zh:'梅',p:400,sw:['#873787','#f1ddf1','#221622','#dd9be0']}];
+  {id:'plum',t:'Цветущая слива',zh:'梅',p:400,sw:['#873787','#f1ddf1','#221622','#dd9be0']},
+  {id:'azure',t:'Небесная лазурь',zh:'青',p:350,sw:['#1c6fb8','#dcecfa','#111c28','#7cc0f7']},
+  {id:'tea',t:'Чайная церемония',zh:'茶',p:350,sw:['#6b7a1f','#eef0d6','#1b1d10','#c9d66b']},
+  {id:'sunset',t:'Закат над рекой',zh:'霞',p:450,sw:['#c2551a','#fde6d3','#24150d','#ff9d5c']}];
 const PSKINS=[{id:'',t:'Роза',zh:'粉',sw:['#fdeaf2','#d22d6a','#2a1721','#ff8ab5']},{id:'lavender',t:'Лаванда',zh:'紫',sw:['#e7dcfb','#7a4fd0','#1f172e','#b99bf5']},
   {id:'peach',t:'Персик',zh:'桃',sw:['#ffe1cd','#e0602b','#2a1b13','#ffa477']},{id:'mint',t:'Мята',zh:'绿',sw:['#d2f4ea','#12927a','#132421','#6fe0c4']},{id:'sky',t:'Небо',zh:'天',sw:['#d5ebfb','#2385d6','#13202c','#7cc0f7']}];
 const BGS=[
@@ -57,12 +60,43 @@ const BGS=[
   {id:'bamboo',t:'Бамбуковая роща',zh:'竹',p:300},
   {id:'mountains',t:'Горы в тумане',zh:'山',p:400},
   {id:'lanterns',t:'Праздник фонарей',zh:'灯',p:400},
-  {id:'wall',t:'Ночь над Великой стеной',zh:'城',p:600}];
+  {id:'wall',t:'Ночь над Великой стеной',zh:'城',p:600},
+  {id:'stars',t:'Звёздное небо',zh:'夜',p:250},
+  {id:'coinsbg',t:'Старинные монеты',zh:'币',p:300},
+  {id:'fans',t:'Веера',zh:'扇',p:350}];
 const FXS=[
   {id:'star',t:'Звёздочки',zh:'星',p:150},
   {id:'petal',t:'Лепестки сливы',zh:'花',p:250},
   {id:'coins',t:'Золотые монеты',zh:'钱',p:300},
-  {id:'firework',t:'Фейерверк',zh:'炮',p:450}];
+  {id:'firework',t:'Фейерверк',zh:'炮',p:450},
+  {id:'snow',t:'Снегопад',zh:'雪',p:200},
+  {id:'hao',t:'Иероглиф «хорошо»',zh:'好',p:300},
+  {id:'lantern',t:'Летящие фонарики',zh:'灯',p:400}];
+/* наряды: рисунок вокруг точки (0,0); головной убор садится на макушку, шарф на шею, очки на глаза (d — половина расстояния между глазами) */
+const ACC=[
+  {id:'plum',slot:'head',t:'Цветок сливы',zh:'梅',p:150,svg:'<g transform="translate(-19 7)">'+[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-4.4" rx="3.2" ry="4.4" fill="#f29ac0" stroke="#d2648f" stroke-width=".6" transform="rotate(${a})"/>`).join('')+'<circle r="2" fill="#f2c94c"/></g>'},
+  {id:'douli',slot:'head',t:'Соломенная шляпа',zh:'斗笠',p:200,svg:'<path d="M-31 6Q0-27 31 6Q0 14-31 6Z" fill="#d9b36a" stroke="#9a7430" stroke-width="1.2"/><path d="M-21 2Q0 8 21 2M-11-9Q0-5 11-9M0-17V10M-11-9L-19 8M11-9L19 8" fill="none" stroke="#b08a3e" stroke-width=".9"/>'},
+  {id:'cap',slot:'head',t:'Шапка с помпоном',zh:'帽',p:250,svg:'<path d="M-23 7Q-23-16 0-16Q23-16 23 7Z" fill="#3f8ad6"/><path d="M-14-8Q0-14 14-8M-19 0Q0-7 19 0" fill="none" stroke="#2c6cb0" stroke-width="1.4"/><rect x="-25" y="3" width="50" height="7.4" rx="3.7" fill="#f3f0ec" stroke="#cfc8bf" stroke-width=".6"/><circle cx="0" cy="-18.6" r="5.2" fill="#f3f0ec" stroke="#cfc8bf" stroke-width=".6"/>'},
+  {id:'phones',slot:'head',t:'Наушники',zh:'耳机',p:300,svg:'<path d="M-33 30Q-37-3 0-4Q37-3 33 30" fill="none" stroke="#2b2f3a" stroke-width="3.4" stroke-linecap="round"/><rect x="-40" y="22" width="10" height="17" rx="4.6" fill="#e4483c" stroke="#a51c1c" stroke-width=".8"/><rect x="30" y="22" width="10" height="17" rx="4.6" fill="#e4483c" stroke="#a51c1c" stroke-width=".8"/>'},
+  {id:'crown',slot:'head',t:'Корона',zh:'冠',p:600,svg:'<path d="M-15 4L-18-13L-8-5L0-17L8-5L18-13L15 4Z" fill="#f2c94c" stroke="#a87b12" stroke-width="1.2" stroke-linejoin="round"/><path d="M-14 0H14" stroke="#a87b12" stroke-width=".9"/><circle cx="0" cy="-5" r="2.4" fill="#d6392b"/><circle cx="-9" cy="-3" r="1.6" fill="#3f8ad6"/><circle cx="9" cy="-3" r="1.6" fill="#3f8ad6"/>'},
+  {id:'bow',slot:'neck',t:'Галстук-бабочка',zh:'领结',p:150,svg:'<path d="M0 2L-12-5V9ZM0 2L12-5V9Z" fill="#2a5fb0" stroke="#1d4a8e" stroke-width=".8" stroke-linejoin="round"/><circle cx="0" cy="2" r="2.8" fill="#1d4a8e"/>'},
+  {id:'scarf',slot:'neck',t:'Красный шарф',zh:'围巾',p:200,svg:'<path d="M-23-4Q0 8 23-4L25 3Q0 16-25 3Z" fill="#d6392b" stroke="#a51c1c" stroke-width=".8"/><path d="M9 7L13 24L21 22L17 6Z" fill="#c22e22" stroke="#a51c1c" stroke-width=".8"/><path d="M13.6 20l6-1.4M-14 3q14 6 28 0" fill="none" stroke="#f08a7c" stroke-width=".9"/>'},
+  {id:'bell',slot:'neck',t:'Колокольчик',zh:'铃',p:250,svg:'<path d="M-21-3Q0 9 21-3" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/><circle cx="0" cy="8" r="5.4" fill="#f2c94c" stroke="#a87b12" stroke-width="1"/><path d="M-3.4 9h6.8M0 9v3.4" stroke="#a87b12" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="-1.6" cy="5.6" rx="1.6" ry=".9" fill="#fff" opacity=".6"/>'},
+  {id:'glasses',slot:'face',t:'Круглые очки',zh:'眼镜',p:200,svg:d=>`<circle cx="${-d}" r="6.8" fill="#fff" fill-opacity=".12" stroke="#2b2b2b" stroke-width="1.5"/><circle cx="${d}" r="6.8" fill="#fff" fill-opacity=".12" stroke="#2b2b2b" stroke-width="1.5"/><path d="M${-d+6.8} 0H${d-6.8}M${-d-6.8} -1l-5-2M${d+6.8} -1l5-2" stroke="#2b2b2b" stroke-width="1.5" stroke-linecap="round"/>`},
+  {id:'shades',slot:'face',t:'Тёмные очки',zh:'墨镜',p:350,svg:d=>`<rect x="${-d-7.4}" y="-5" width="14.8" height="10.4" rx="4" fill="#17191f"/><rect x="${d-7.4}" y="-5" width="14.8" height="10.4" rx="4" fill="#17191f"/><path d="M${-d+7} -2H${d-7}M${-d-7.4} -2l-5-2M${d+7.4} -2l5-2" stroke="#17191f" stroke-width="1.8" stroke-linecap="round"/><path d="M${-d-4} -2.4l4 5M${d-4} -2.4l4 5" stroke="#fff" stroke-width="1.2" opacity=".35" stroke-linecap="round"/>`}];
+/* бустеры: расходуются на ближайшем уроке */
+const BOOSTS=[
+  {id:'x2',t:'Двойные очки на урок',zh:'倍',p:120,d:'Все очки следующего урока умножаются на два.',has:()=>state.boost,take:()=>{state.boost=1}},
+  {id:'life',t:'Запасная жизнь',zh:'命',p:80,d:'Следующий урок начнётся с четырьмя жизнями.',has:()=>state.xlife,take:()=>{state.xlife=1}},
+  {id:'box',t:'Сундук',zh:'箱',p:100,d:'Случайная награда: от 15 до 150 монет или бонус.',has:()=>state.chest,take:()=>{state.chest=1}}];
+const myChar=()=>CHARS.find(c=>c.id===state.char)||CHARS[0];
+// рисунок персонажа с надетыми вещами; wear заменяет надетое (для примерки в магазине)
+function charSVG(c,wear){
+  c=c||myChar();const a=Object.assign({},state.acc,wear),A=c.a;
+  const put=(slot,k)=>{const x=ACC.find(i=>i.id===a[slot]),p=A[k];if(!x||!p)return '';return `<g transform="translate(${p[0]} ${p[1]})${k==='f'?'':` scale(${p[2]})`}">${typeof x.svg==='function'?x.svg(p[2]):x.svg}</g>`};
+  return c.svg.replace('<!--H-->',put('face','f')+put('head','h')).replace('<!--N-->',put('neck','n'));
+}
+const rarity=p=>p>=1000?['leg','легендарный']:p>=500?['epic','эпический']:p>=300?['rare','редкий']:['','']; 
 function applyLook(){
   const r=document.documentElement;
   const set=(k,v)=>{if(v)r.setAttribute(k,v);else r.removeAttribute(k)};
@@ -80,6 +114,12 @@ function fxBurst(kind){
     put('fx-coin',W/2-8,Hh-10,[{transform:'translate(0,0) scale(.6)',opacity:0},{opacity:1,offset:.08},{transform:`translate(${dx*.6}px,${-up}px) scale(1.1)`,opacity:1,offset:.5},{transform:`translate(${dx}px,40px) scale(.9)`,opacity:0}],R(1500,2300))}
   if(kind==='star')for(let k=0;k<14;k++){
     put('fx-star',R(10,W-30),R(60,Hh*.75),[{transform:'scale(0) rotate(0deg)',opacity:0},{transform:'scale(1.3) rotate(90deg)',opacity:1,offset:.35},{transform:'scale(0) rotate(200deg)',opacity:0}],R(900,1600),'★')}
+  if(kind==='snow')for(let k=0;k<22;k++){const x=R(0,W),dx=R(-40,40);
+    put('fx-snow',x,-12,[{transform:'translate(0,0)',opacity:0},{opacity:.95,offset:.1},{transform:`translate(${dx}px,${Hh*.6}px)`,opacity:.9,offset:.65},{transform:`translate(${-dx}px,${Hh+20}px)`,opacity:0}],R(2200,3600))}
+  if(kind==='hao')for(let k=0;k<7;k++){
+    put('fx-hao',R(20,W-50),R(Hh*.3,Hh*.8),[{transform:'translateY(20px) scale(.4)',opacity:0},{transform:'translateY(0) scale(1.15)',opacity:1,offset:.3},{transform:'translateY(-70px) scale(1)',opacity:0}],R(1100,1700),['好','棒','赞','对'][k%4])}
+  if(kind==='lantern')for(let k=0;k<9;k++){const x=R(10,W-30),dx=R(-30,30);
+    put('fx-lantern',x,Hh+10,[{transform:'translate(0,0)',opacity:0},{opacity:1,offset:.12},{transform:`translate(${dx}px,${-Hh*.6}px)`,opacity:.95,offset:.7},{transform:`translate(${dx*1.6}px,${-Hh-40}px)`,opacity:0}],R(2600,4000))}
   if(kind==='firework')for(let b=0;b<3;b++){const cx=R(W*.2,W*.8),cy=R(Hh*.15,Hh*.5),col=['#f2c14e','#ff7a59','#7fb2ff','#8fe0b0','#f29ac0'][Math.floor(R(0,5))];
     setTimeout(()=>{for(let k=0;k<20;k++){const an=k/20*Math.PI*2,rr=R(60,130);const e=document.createElement('i');e.className='fx-spark';e.style.left=cx+'px';e.style.top=cy+'px';e.style.background=col;box.appendChild(e);
       const a=e.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(an)*rr}px,${Math.sin(an)*rr}px) scale(1)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(an)*rr*1.15}px,${Math.sin(an)*rr*1.15+30}px) scale(.3)`,opacity:0}],{duration:1100,easing:'cubic-bezier(.1,.7,.3,1)',fill:'forwards'});a.onfinish=()=>e.remove()}},b*260)}
@@ -182,7 +222,7 @@ function weekCard(){if(dow(today())!==6)return '';return `<div class="card side"
 
 /* ---------- карта пути ---------- */
 // панда-путник сидит над текущей остановкой
-const pandaWalker=(x,y)=>`<g class="trav"><g transform="translate(${x-27} ${y}) scale(.45)">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</g></g>`;
+const pandaWalker=(x,y)=>`<g class="trav chr"><g transform="translate(${x-27} ${y}) scale(.45)">${charSVG()}</g></g>`;
 function mapHTML(T,ths){
   const W=360,dy=104,top=170,n=ths.length,Hh=top+n*dy+190;
   const info=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length;return {c,n:ws.length,dn,full:dn===ws.length}});
@@ -323,25 +363,36 @@ function vBlitz(){
 }
 
 /* ---------- экран «Магазин и награды» ---------- */
-let rwTab='shop';
+let rwTab='shop',shopTab='char';
 function vRewards(tab){
   if(tab)rwTab=tab;
   const lv=lvlOf(state.xp),r=rankOf(lv),b0=lvlBase(lv),b1=lvlBase(lv+1),si=streakInfo();
-  const item=(x,kind)=>{const own=state.own.includes(x.id),on=(state[kind]||'')===x.id;
+  const tag=x=>{const r=rarity(x.p);return r[0]?`<span class="rar ${r[0]}">${r[1]}</span>`:''};
+  const buyBtn=(x,kind)=>state.coins>=x.p?`<button class="btn" data-g="buy" data-kind="${kind}" data-id="${x.id}"><span class="price">${COIN} ${x.p}</span></button>`:`<button class="btn" disabled><span class="price">${COIN} ${x.p}</span></button><span class="lack">не хватает ${x.p-state.coins}</span>`;
+  const item=(x,kind)=>{const oid=kind==='acc'?'acc-'+x.id:x.id,own=state.own.includes(oid)||(kind==='char'&&x.p===0),on=kind==='acc'?state.acc[x.slot]===x.id:(state[kind]||'')===x.id,rc=rarity(x.p)[0];
     const prev=kind==='skin'?`<div class="sprev sk"><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div>`
-      :kind==='bg'?`<div class="sprev" data-bgprev="${x.id}"><span class="zh">${x.zh}</span></div>`:`<div class="sprev"><span class="zh">${x.zh}</span></div>`;
-    if(kind==='char'){const has=x.p===0||own;return `<div class="sitem${on?' on':''}"><div class="sprev ch"><svg viewBox="0 0 120 130">${x.svg}</svg></div><b>${esc(x.t)} <span class="muted" style="font-family:var(--font-zh);font-weight:400">${x.zh}</span></b>${has?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="char" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбран':'Выбрать'}</button>`:`<button class="btn" data-g="buy" data-kind="char" data-id="${x.id}" ${state.coins>=x.p?'':'disabled'}><span class="price">${COIN} ${x.p}</span></button>`}</div>`}
-    return `<div class="sitem${on?' on':''}">${prev}<b>${esc(x.t)}</b>
-      ${own?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="${kind}" data-id="${x.id}">${on?'Снять':'Применить'}</button>`
-        :`<button class="btn" data-g="buy" data-kind="${kind}" data-id="${x.id}" ${state.coins>=x.p?'':'disabled'}><span class="price">${COIN} ${x.p}</span></button>`}
-      ${kind==='fx'?`<button class="btn ghost" data-g="fxtry" data-id="${x.id}">Показать</button>`:''}</div>`};
-  const shop=`<p class="muted" style="margin:0">Монеты начисляются вместе с очками: за верные ответы, уровни и достижения. Купленное остаётся навсегда и переносится вместе с прогрессом.</p>
-    ${UI.pick?`<h3>Палитры пикми режима · бесплатно</h3><div class="shopgrid">${PSKINS.map(x=>{const on=!state.skin&&(state.pskin||'')===x.id;return `<div class="sitem${on?' on':''}"><div class="sprev sk"><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div><b>${esc(x.t)}</b><button class="btn${on?'':' primary'}" data-g="pskin" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбрана':'Применить'}</button></div>`}).join('')}</div>
-    <p class="muted small" style="margin:0">В пикми режиме сердечки идут по умолчанию. Если выбрать эффект ниже, он заменит сердечки, а дождь из сердечек за серию из 10 верных ответов останется.</p>`:''}
-    <h3>Персонажи</h3><p class="muted small" style="margin:0">Выбранный персонаж идёт по карте тем и встречает на экране загрузки.</p><div class="shopgrid">${CHARS.map(x=>item(x,'char')).join('')}</div>
-    <h3>Цветовые палитры</h3><div class="shopgrid">${SKINS.map(x=>item(x,'skin')).join('')}</div>
-    <h3>Фоны</h3><div class="shopgrid">${BGS.map(x=>item(x,'bg')).join('')}</div>
-    <h3>Эффекты за верный ответ</h3><div class="shopgrid">${FXS.map(x=>item(x,'fx')).join('')}</div>`;
+      :kind==='bg'?`<div class="sprev" data-bgprev="${x.id}"><span class="zh">${x.zh}</span></div>`
+      :kind==='char'?`<div class="sprev ch"><svg viewBox="0 0 120 130">${charSVG(x)}</svg></div>`
+      :kind==='acc'?`<div class="sprev ch"><svg viewBox="0 0 120 130">${charSVG(myChar(),{[x.slot]:x.id})}</svg></div>`
+      :`<div class="sprev fxp"><span class="zh">${x.zh}</span></div>`;
+    const act=kind==='char'?`<button class="btn${on?'':' primary'}" data-g="use" data-kind="char" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбран':'Выбрать'}</button>`
+      :`<button class="btn${on?'':' primary'}" data-g="use" data-kind="${kind}" data-id="${x.id}">${on?'Снять':kind==='acc'?'Надеть':'Применить'}</button>`;
+    return `<div class="sitem${on?' on':''}${rc?' r-'+rc:''}${own?' own':''}">${on?'<span class="worn">выбрано</span>':''}${prev}<b>${esc(x.t)}${kind==='char'||kind==='acc'?` <span class="muted" style="font-family:var(--font-zh);font-weight:400">${x.zh}</span>`:''}</b>${tag(x)}
+      ${own?act:buyBtn(x,kind)}${kind==='fx'?`<button class="btn ghost" data-g="fxtry" data-id="${x.id}">Показать</button>`:''}</div>`};
+  const grid=(L,kind)=>`<div class="shopgrid">${L.map(x=>item(x,kind)).join('')}</div>`;
+  const slotName={head:'На голову',neck:'На шею',face:'Очки'};
+  const cnt=(L,pre)=>L.filter(x=>state.own.includes((pre||'')+x.id)||x.p===0).length+'/'+L.length;
+  const tabs=[['char','Персонажи',cnt(CHARS)],['acc','Наряды',cnt(ACC,'acc-')],['skin','Палитры',cnt(SKINS)],['bg','Фоны',cnt(BGS)],['fx','Эффекты',cnt(FXS)],['boost','Бустеры','']];
+  const body=shopTab==='char'?`<p class="muted small" style="margin:0">Персонаж идёт по карте тем, сидит рядом на уроках и встречает на экране загрузки. Нажми на него на витрине, он ответит.</p>${grid(CHARS,'char')}`
+    :shopTab==='acc'?`<p class="muted small" style="margin:0">Наряды подходят любому персонажу. Можно надеть по одной вещи на голову, на шею и на глаза${myChar().a.f?'':' (журавлю очки не подходят)'}.</p>${['head','neck','face'].map(sl=>`<h3>${slotName[sl]}</h3>${grid(ACC.filter(x=>x.slot===sl),'acc')}`).join('')}`
+    :shopTab==='skin'?(UI.pick?`<h3>Палитры пикми режима · бесплатно</h3><div class="shopgrid">${PSKINS.map(x=>{const on=!state.skin&&(state.pskin||'')===x.id;return `<div class="sitem${on?' on':''}"><div class="sprev sk"><span style="background:${x.sw[0]}"></span><span style="background:${x.sw[1]}"></span><span style="background:${x.sw[2]}"></span><span style="background:${x.sw[3]}"></span></div><b>${esc(x.t)}</b><button class="btn${on?'':' primary'}" data-g="pskin" data-id="${x.id}" ${on?'disabled':''}>${on?'Выбрана':'Применить'}</button></div>`}).join('')}</div><h3>Обычные палитры</h3>`:'')+grid(SKINS,'skin')
+    :shopTab==='bg'?grid(BGS,'bg')
+    :shopTab==='fx'?`${UI.pick?'<p class="muted small" style="margin:0">В пикми режиме сердечки идут по умолчанию. Выбранный эффект заменит их, а дождь из сердечек за серию из 10 верных ответов останется.</p>':''}${grid(FXS,'fx')}`
+    :`<p class="muted small" style="margin:0">Бустеры одноразовые и тратятся на ближайшем уроке.</p><div class="shopgrid">${BOOSTS.map(x=>`<div class="sitem${x.has()?' on':''}">${x.has()?'<span class="worn">активен</span>':''}<div class="sprev fxp"><span class="zh">${x.zh}</span></div><b>${esc(x.t)}</b><span class="muted small">${esc(x.d)}</span>${x.has()?'<button class="btn" disabled>Уже куплен</button>':state.coins>=x.p?`<button class="btn" data-g="boost" data-id="${x.id}"><span class="price">${COIN} ${x.p}</span></button>`:`<button class="btn" disabled><span class="price">${COIN} ${x.p}</span></button><span class="lack">не хватает ${x.p-state.coins}</span>`}</div>`).join('')}</div>`;
+  const shop=`<div class="showcase" id="showcase"><button class="stage chr big" data-g="poke" aria-label="Твой персонаж"><svg viewBox="0 0 120 130" aria-hidden="true">${charSVG()}</svg></button>
+      <div class="sinfo"><div class="eyebrow">Твой персонаж</div><b>${esc(myChar().t)} <span class="muted" style="font-family:var(--font-zh);font-weight:400">${myChar().zh}</span></b>
+      <div class="purse">${COIN} <span>${state.coins}</span></div><div class="muted small">Монеты идут вместе с очками. Купленное остаётся навсегда и переносится с прогрессом.</div></div></div>
+    <div class="stabs" role="tablist">${tabs.map(t=>`<button data-g="stab" data-tab="${t[0]}" aria-pressed="${shopTab===t[0]}">${t[1]}${t[2]?`<i>${t[2]}</i>`:''}</button>`).join('')}</div>${body}`;
   const got=ACH.filter(a=>state.ach[a.id]).length;
   const ach=`<p class="muted" style="margin:0">Получено: ${got} из ${ACH.length}. За каждое достижение начисляются монеты.</p><div class="achgrid">${ACH.map(a=>{const g=!!state.ach[a.id];let v=0;try{v=a.cur()}catch(e){}
     return `<div class="ach${g?' got':''}"><div class="medal">${a.zh}</div><div style="flex:1;min-width:0"><div class="at">${esc(a.t)}</div><div class="ad">${esc(a.d)} · ${COIN} ${a.c}</div>${g?'':`<div class="meter"><i class="k" style="width:${Math.min(100,100*v/a.need)}%"></i></div><div class="ad">${Math.min(v,a.need)} из ${a.need}</div>`}</div></div>`}).join('')}</div>`;
@@ -379,9 +430,13 @@ document.addEventListener('click',e=>{
   if(g==='wodopen'){openWord(b.dataset.hz);return}
   if(g==='wodadd'){if(bkAdd(b.dataset.hz)){b.outerHTML='<span class="chip">в моих словах</span>';checkAch();save()}return}
   if(g==='fxtry'){fxBurst(b.dataset.id);return}
-  if(g==='buy'){const L=b.dataset.kind==='skin'?SKINS:b.dataset.kind==='bg'?BGS:b.dataset.kind==='char'?CHARS:FXS,x=L.find(i=>i.id===b.dataset.id);
-    if(!x||state.own.includes(x.id)||state.coins<x.p)return;state.coins-=x.p;state.own.push(x.id);state[b.dataset.kind]=x.id;applyLook();checkAch();save();
-    if(b.dataset.kind==='fx')fxBurst(x.id);toast('Куплено: '+x.t);vRewards();return}
+  if(g==='poke'){bsay('poke');buddy('yay');return}
+  if(g==='stab'){shopTab=b.dataset.tab;vRewards();return}
+  if(g==='boost'){const x=BOOSTS.find(i=>i.id===b.dataset.id);if(!x||x.has()||state.coins<x.p)return;state.coins-=x.p;x.take();save();toast('Куплено: '+x.t);vRewards();bsay('buy','#showcase');return}
+  if(g==='buy'){const k=b.dataset.kind,L=k==='skin'?SKINS:k==='bg'?BGS:k==='char'?CHARS:k==='acc'?ACC:FXS,x=L.find(i=>i.id===b.dataset.id),oid=k==='acc'?'acc-'+x.id:x.id;
+    if(!x||state.own.includes(oid)||state.coins<x.p)return;state.coins-=x.p;state.own.push(oid);if(k==='acc')state.acc[x.slot]=x.id;else state[k]=x.id;applyLook();checkAch();save();
+    if(k==='fx')fxBurst(x.id);toast('Куплено: '+x.t);vRewards();bsay('buy','#showcase');return}
+  if(g==='use'&&b.dataset.kind==='acc'){const x=ACC.find(i=>i.id===b.dataset.id);if(!x||!state.own.includes('acc-'+x.id))return;state.acc[x.slot]=state.acc[x.slot]===x.id?'':x.id;save();vRewards();return}
   if(g==='use'){const k=b.dataset.kind;if(k==='char'){if(b.dataset.id&&!state.own.includes(b.dataset.id))return;state.char=b.dataset.id;save();vRewards();return}
     if(!state.own.includes(b.dataset.id))return;state[k]=state[k]===b.dataset.id?'':b.dataset.id;applyLook();save();vRewards();return}
   if(g==='goal'){state.goal=+b.dataset.v;save();vSettings();return}
@@ -448,7 +503,7 @@ function apRun(id,mode){
 }
 
 /* ---------- спутник: выбранный персонаж сидит в углу занятия и реагирует на ответы ---------- */
-const buddyHTML=()=>`<span class="buddy" id="buddy" aria-hidden="true"><svg viewBox="0 0 120 130">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</svg></span>`;
+const buddyHTML=()=>`<button class="buddy chr" id="buddy" data-g="poke" aria-label="Персонаж"><svg viewBox="0 0 120 130" aria-hidden="true">${charSVG()}</svg></button>`;
 function buddy(m){const b=document.getElementById('buddy');if(!b)return;b.classList.remove('yay','sad','combo');void b.offsetWidth;b.classList.add(m)}
 
 /* ---------- сундук за урок ---------- */
@@ -493,7 +548,7 @@ function vBoss(th){
   const od=oddItem(pick);if(od)items.push(od);
   runTasks({title:'Босс темы',boss:{name:'Страж темы «'+TH[th]+'»',svg:foe.svg},hearts:true,items:mixTypes(items),retry:false,newSet:new Set(),exam:true,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>go('home'),onFail:()=>go('boss',th),onDone:()=>{
     state.boss[T+th]=1;state.chest=2;addXP(20);save();fxBurst(state.fx||'star');
-    view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Победа</div><h2>Страж темы «${esc(TH[th])}» повержен</h2>${chestHTML()}<div class="row"><button class="btn primary big" data-act="home2">На главную</button></div></div>`;
+    view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Победа</div><h2>Страж темы «${esc(TH[th])}» повержен</h2>${cheerHTML('done')}${chestHTML()}<div class="row"><button class="btn primary big" data-act="home2">На главную</button></div></div>`;
     H={home2:()=>go('home')};
   }});
 }
@@ -543,7 +598,7 @@ function vTones(){
 function playScene(d,onDone){
   if(!state.dlg[d.id]){state.dlg[d.id]=1;addXP(5)}save();H={};taskOn=true;
   const txt=l=>l[1].join(''),alt=shuffle(DLG.filter(x=>x!==d&&x.lv<=d.lv).flatMap(x=>x.l));
-  const av=`<svg viewBox="0 0 120 130" aria-hidden="true">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</svg>`;
+  const av=`<svg viewBox="0 0 120 130" aria-hidden="true">${charSVG()}</svg>`;
   let k=0,good=0,asked=0;
   const line=(x,i)=>`<div class="dl ${x[0]==='B'?'b':''}"><span class="sp${x[0]==='A'?' av':''}">${x[0]==='A'?av:'Ты'}</span><div class="dbody">
     <div class="zhline left">${x[1].map(t=>tokHTML(t,null,true)).join('')}</div><div class="dru" hidden>${esc(x[2])}</div>
@@ -569,3 +624,29 @@ function playScene(d,onDone){
   H.ddone=()=>{try{speechSynthesis.cancel()}catch(e){};taskOn=false;onDone()};
   draw();
 }
+
+/* ---------- реплики персонажа: короткая фраза по-китайски с пиньинем и переводом ---------- */
+const SAY={
+  start:[['开始吧','kāishǐ ba','начнём'],['一起学吧','yìqǐ xué ba','давай учиться вместе'],['准备好了吗','zhǔnbèi hǎo le ma','готов?']],
+  ok:[['对了','duì le','верно'],['很好','hěn hǎo','очень хорошо'],['真棒','zhēn bàng','здорово'],['不错','búcuò','неплохо'],['没错','méi cuò','точно']],
+  combo:[['太棒了','tài bàng le','великолепно'],['厉害','lìhai','круто'],['你真聪明','nǐ zhēn cōngming','ты такой умный'],['继续','jìxù','так держать']],
+  no:[['没关系','méi guānxi','ничего страшного'],['再想想','zài xiǎngxiang','подумай ещё'],['慢慢来','mànmàn lái','не торопись'],['加油','jiāyóu','давай, ты сможешь']],
+  last:[['小心','xiǎoxīn','осторожно'],['别着急','bié zháojí','не спеши']],
+  boss:[['我们一起打','wǒmen yìqǐ dǎ','бьёмся вместе'],['别怕','bié pà','не бойся']],
+  done:[['辛苦了','xīnkǔ le','ты хорошо потрудился'],['太好了','tài hǎo le','отлично'],['明天见','míngtiān jiàn','до завтра']],
+  fail:[['再来一次','zài lái yí cì','ещё разок'],['别放弃','bié fàngqì','не сдавайся']],
+  buy:[['谢谢','xièxie','спасибо'],['我很喜欢','wǒ hěn xǐhuan','мне очень нравится'],['好看吗','hǎokàn ma','красиво?']],
+  poke:[['你好','nǐ hǎo','привет'],['今天学什么','jīntiān xué shénme','что учим сегодня?'],['我饿了','wǒ è le','я проголодался'],['哈哈','hāhā','ха-ха']]};
+// у каждого вида своя фраза на нажатие
+const SAYK={panda:['我想吃竹子','wǒ xiǎng chī zhúzi','хочу бамбука'],redpanda:['我想睡觉','wǒ xiǎng shuìjiào','хочу спать'],tiger:['我是小老虎','wǒ shì xiǎo lǎohǔ','я тигрёнок'],rabbit:['我跑得很快','wǒ pǎo de hěn kuài','я быстро бегаю'],crane:['我会飞','wǒ huì fēi','я умею летать'],dragon:['我是龙','wǒ shì lóng','я дракон']};
+const pickSay=k=>{const L=k==='poke'&&Math.random()<.4?[SAYK[myChar().k]]:SAY[k];return L[Math.floor(Math.random()*L.length)]};
+const sayHTML=x=>`<b class="zh">${x[0]}</b><i>${x[1]} · ${x[2]}</i>`;
+let sayT=0;
+function bsay(k,sel){
+  const host=document.querySelector(sel||'#buddy')||document.querySelector('#showcase');if(!host)return;
+  document.querySelectorAll('.bubble.live').forEach(e=>e.remove());
+  const e=document.createElement('span');e.className='bubble live';e.setAttribute('role','status');e.innerHTML=sayHTML(pickSay(k));
+  const box=host.id==='buddy'?host.parentNode:host;box.style.position='relative';box.appendChild(e);clearTimeout(sayT);sayT=setTimeout(()=>e.remove(),2600);
+}
+// персонаж с репликой на итоговых экранах
+const cheerHTML=k=>`<div class="cheer"><span class="chr big ${k==='fail'?'':'happy'}"><svg viewBox="0 0 120 130" aria-hidden="true">${charSVG()}</svg></span><span class="bubble">${sayHTML(pickSay(k))}</span></div>`;
