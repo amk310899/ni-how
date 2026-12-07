@@ -12,10 +12,8 @@ def mouth(y,c='#3a3532'):
     return f'<path d="M60 {y}v2.3M60 {y+2.3}q-3.2 3.4-6.4.9M60 {y+2.3}q3.2 3.4 6.4.9" fill="none" stroke="{c}" stroke-width="1.3" stroke-linecap="round"/>'
 def blush(y,o=.4):
     return f'<ellipse cx="39.5" cy="{y}" rx="4.6" ry="2.6" fill="#f4a6b4" opacity="{o}"/><ellipse cx="80.5" cy="{y}" rx="4.6" ry="2.6" fill="#f4a6b4" opacity="{o}"/>'
-def tuft(x,y,c,flip=1,w=1.1):  # прядки меха: короткие штрихи веером
-    return f'<path d="M{x} {y}l{-3*flip} 2.2M{x+.6*flip} {y+2.6}l{-3.4*flip} 1.2M{x+.8*flip} {y+5.2}l{-3.2*flip} .2" stroke="{c}" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
-def cheeks(y,c,dx=33):  # мех на щеках с обеих сторон головы
-    return tuft(60-dx,y,c,1)+tuft(60+dx,y,c,-1)
+def tuft(x,y,c,flip=1,w=1.1): return ''  # штрихи меха убраны: выглядели как иголки
+def cheeks(y,c,dx=33): return ''
 def chest(y,c):
     return f'<path d="M52 {y}l1.6 3 1.6-3M57.4 {y+1.6}l1.6 3 1.6-3M62.8 {y}l1.6 3 1.6-3" stroke="{c}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
 def claws(c):
@@ -35,7 +33,7 @@ def panda(p,i):
 <path d="M99 57q3-14 14-16q-1 11-14 16zM98.5 61q11-7 19-1q-9 5-19 1zM96 72q10-3 15 4q-9 2-15-4z" fill="#6cbd79"/><path d="M99 57q7-9 13-15M98.5 61q10-2 18-.5M96 72q8 0 14 3.6" stroke="#3f8650" stroke-width=".8" fill="none"/></g>
 <ellipse cx="86.5" cy="100" rx="7.5" ry="6.4" fill="{K}"/><path d="M82.5 97.5q1.5-2.6 4-2.8M86.6 96q2 .2 3.6 1.8" stroke="{K2}" stroke-width="1" fill="none" stroke-linecap="round"/>
 <g class="c-head"><g class="c-ear"><circle cx="34.5" cy="22.5" r="11.5" fill="url(#pdK{i})"/><circle cx="34.5" cy="23.5" r="5.2" fill="{K2}"/></g><g class="c-ear"><circle cx="85.5" cy="22.5" r="11.5" fill="url(#pdK{i})"/><circle cx="85.5" cy="23.5" r="5.2" fill="{K2}"/></g>
-<ellipse cx="60" cy="46" rx="33.5" ry="28.5" fill="url(#pdH{i})" stroke="{LN}" stroke-width=".8"/>{cheeks(50,LN,33.5)}<path d="M55 18.6l1.8 3 1.8-3.4 1.8 3.4 1.8-3" fill="none" stroke="{LN}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="60" cy="46" rx="33.5" ry="28.5" fill="url(#pdH{i})" stroke="{LN}" stroke-width=".8"/>{cheeks(50,LN,33.5)}
 <ellipse cx="46.2" cy="47" rx="7" ry="9.6" fill="{K}" transform="rotate(32 46.2 47)"/><ellipse cx="73.8" cy="47" rx="7" ry="9.6" fill="{K}" transform="rotate(-32 73.8 47)"/>
 {eyes(47.6,72.4,45.6,3.1,IR)}
 <ellipse cx="60" cy="58" rx="11.5" ry="8.6" fill="{W}"/>
@@ -49,13 +47,13 @@ def redpanda(i):
 <ellipse cx="25.5" cy="113.5" rx="6" ry="4.8" fill="#7a5a4c"/><ellipse cx="94.5" cy="113.5" rx="6" ry="4.8" fill="#7a5a4c"/><circle cx="19.4" cy="107.4" r="1.9" fill="#7a5a4c"/><circle cx="24" cy="105.2" r="1.9" fill="#7a5a4c"/><circle cx="29.2" cy="105.6" r="1.9" fill="#7a5a4c"/><circle cx="100.6" cy="107.4" r="1.9" fill="#7a5a4c"/><circle cx="96" cy="105.2" r="1.9" fill="#7a5a4c"/><circle cx="90.8" cy="105.6" r="1.9" fill="#7a5a4c"/>
 <ellipse cx="60" cy="90" rx="32" ry="29.5" fill="url(#rpB{i})"/>{tuft(29,84,"#e59456",1)}{tuft(91,84,"#e59456",-1)}<ellipse cx="60" cy="98" rx="17" ry="16" fill="#3b2219"/>{chest(90,"#5c382b")}
 <g class="c-arm"><ellipse cx="37" cy="92" rx="7" ry="14" fill="#3b2219" transform="rotate(18 37 92)"/></g><g class="c-arm"><ellipse cx="83" cy="92" rx="7" ry="14" fill="#3b2219" transform="rotate(-18 83 92)"/></g><path d="M38 103.6l-.6 2.6M41 104l.2 2.6M82 103.6l.6 2.6M79 104l-.2 2.6" stroke="#7a5a4c" stroke-width="1.1" stroke-linecap="round"/><!--N--></g>
-<g class="c-head"><g class="c-ear"><path d="M22 30q2-20 20-14q4 10-6 20z" fill="#c9652e"/><path d="M26 29q2-12 12-9q2 6-4 12z" fill="#fff3e3"/><path d="M27.5 27l2-4M31 28.5l1.6-5M34.5 28.5l.6-4.4" stroke="#e8d3bd" stroke-width=".9" stroke-linecap="round"/></g><g class="c-ear"><path d="M98 30q-2-20-20-14q-4 10 6 20z" fill="#c9652e"/><path d="M94 29q-2-12-12-9q-2 6 4 12z" fill="#fff3e3"/><path d="M92.5 27l-2-4M89 28.5l-1.6-5M85.5 28.5l-.6-4.4" stroke="#e8d3bd" stroke-width=".9" stroke-linecap="round"/></g>
+<g class="c-head"><g class="c-ear"><path d="M22 30q2-20 20-14q4 10-6 20z" fill="#c9652e"/><path d="M26 29q2-12 12-9q2 6-4 12z" fill="#fff3e3"/></g><g class="c-ear"><path d="M98 30q-2-20-20-14q-4 10 6 20z" fill="#c9652e"/><path d="M94 29q-2-12-12-9q-2 6 4 12z" fill="#fff3e3"/></g>
 <ellipse cx="60" cy="47" rx="34" ry="27.5" fill="url(#rpH{i})"/>{cheeks(50,"#f0a36a",34)}
 <ellipse cx="39" cy="55" rx="12.5" ry="9" fill="#fff3e3"/><ellipse cx="81" cy="55" rx="12.5" ry="9" fill="#fff3e3"/>{tuft(28,53,"#fff3e3",1,1.3)}{tuft(92,53,"#fff3e3",-1,1.3)}<ellipse cx="46.5" cy="35.5" rx="4.6" ry="2.8" fill="#fff3e3" transform="rotate(-14 46.5 35.5)"/><ellipse cx="73.5" cy="35.5" rx="4.6" ry="2.8" fill="#fff3e3" transform="rotate(14 73.5 35.5)"/>
 <path d="M46 49q-3 8-9 12M74 49q3 8 9 12" fill="none" stroke="#9a4319" stroke-width="3.2" stroke-linecap="round"/>
 <ellipse cx="60" cy="57.5" rx="11.5" ry="8.8" fill="#fffaf2"/>{eyes(47,73,45.5,3.3,"#6b3a1c")}
 <path d="M55.6 53.4q4.4-2.2 8.8 0q.5 3.4-4.4 4.6q-4.9-1.2-4.4-4.6z" fill="#231815"/><ellipse cx="59" cy="54.1" rx="1.6" ry=".7" fill="#fff" opacity=".35"/>{mouth(58)}
-<path d="M50 59.6l-8 .4M50 61.8l-7 2.4M70 59.6l8 .4M70 61.8l7 2.4" stroke="#d9c7b3" stroke-width=".7" stroke-linecap="round"/>{blush(60,.3)}<!--H--></g>'''
+{blush(60,.3)}<!--H--></g>'''
 
 def tiger(p,i):
     O1,O2,O,O3,IR,EAR,ST=p
@@ -66,14 +64,13 @@ def tiger(p,i):
 <ellipse cx="60" cy="90" rx="32" ry="29.5" fill="url(#tgB{i})"/><ellipse cx="60" cy="97" rx="18" ry="19" fill="#fff6e8"/>{chest(84,"#e6cfae")}{chest(92,"#e6cfae")}
 <path d="M30 80q5 1 8 4M29 90q5 0 8 2M31 99q4-.6 7 .8M90 80q-5 1-8 4M91 90q-5 0-8 2M89 99q-4-.6-7 .8M42 67q3 2 4 5M78 67q-3 2-4 5" stroke="{ST}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
 <g class="c-arm"><ellipse cx="38" cy="94" rx="7" ry="13" fill="{O3}" transform="rotate(16 38 94)"/><ellipse cx="40.5" cy="104" rx="5.5" ry="4.2" fill="#fff3e0"/><path d="M33.4 90l5 1.4M33 95l5 1" stroke="{ST}" stroke-width="1.8" stroke-linecap="round"/></g><g class="c-arm"><ellipse cx="82" cy="94" rx="7" ry="13" fill="{O3}" transform="rotate(-16 82 94)"/><ellipse cx="79.5" cy="104" rx="5.5" ry="4.2" fill="#fff3e0"/><path d="M86.6 90l-5 1.4M87 95l-5 1" stroke="{ST}" stroke-width="1.8" stroke-linecap="round"/></g><!--N--></g>
-<g class="c-head"><g class="c-ear"><circle cx="33" cy="24" r="11" fill="{O}"/><circle cx="33" cy="25" r="6" fill="{EAR}"/><path d="M26 17q3-3 7-3.4" stroke="{ST}" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="c-ear"><circle cx="87" cy="24" r="11" fill="{O}"/><circle cx="87" cy="25" r="6" fill="{EAR}"/><path d="M94 17q-3-3-7-3.4" stroke="{ST}" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>
+<g class="c-head"><g class="c-ear"><circle cx="33" cy="24" r="11" fill="{O}"/><circle cx="33" cy="25" r="6" fill="{EAR}"/></g><g class="c-ear"><circle cx="87" cy="24" r="11" fill="{O}"/><circle cx="87" cy="25" r="6" fill="{EAR}"/></g>
 <ellipse cx="60" cy="47" rx="34" ry="28" fill="url(#tgB{i})"/>{cheeks(52,"#fff6e8",34)}
-<ellipse cx="42" cy="57" rx="12" ry="8.5" fill="#fff6e8"/><ellipse cx="78" cy="57" rx="12" ry="8.5" fill="#fff6e8"/><ellipse cx="60" cy="58" rx="12" ry="9" fill="#fffaf2"/><ellipse cx="47" cy="41" rx="6" ry="3" fill="#fff6e8" opacity=".8"/><ellipse cx="73" cy="41" rx="6" ry="3" fill="#fff6e8" opacity=".8"/>
-<path d="M53 25h14M54.5 30h11M53 35h14M60 24v12" stroke="{ST}" stroke-width="2.3" stroke-linecap="round"/>
-<path d="M27 46q6 0 9 3M27.5 54q5-1 8 1M30 38q5 1 7 4M93 46q-6 0-9 3M92.5 54q-5-1-8 1M90 38q-5 1-7 4" stroke="{ST}" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<ellipse cx="60" cy="58" rx="15" ry="9.6" fill="#fff6e8"/>
+<path d="M54 25.5h12M55.5 31h9M60 24.5v8" stroke="{ST}" stroke-width="2.3" stroke-linecap="round"/>
+<path d="M27 46q6 0 9 3M27.5 54q5-1 8 1M93 46q-6 0-9 3M92.5 54q-5-1-8 1" stroke="{ST}" stroke-width="2.3" stroke-linecap="round" fill="none"/>
 {eyes(47,73,46,3.5,IR)}<path d="M56 54q4-2 8 0q.4 3-4 4.2q-4.4-1.2-4-4.2z" fill="#e98a8a"/><ellipse cx="59.2" cy="54.6" rx="1.4" ry=".6" fill="#fff" opacity=".5"/>{mouth(58.2)}
-<path d="M46 58.6h.1M44 61h.1M48 61.4h.1M74 58.6h.1M76 61h.1M72 61.4h.1" stroke="{ST}" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
-<path d="M50 60l-10 0M50 62.5l-9 3M70 60l10 0M70 62.5l9 3" stroke="#b9a48f" stroke-width=".8" stroke-linecap="round"/>{blush(62,.3)}<!--H--></g>'''
+{blush(62,.3)}<!--H--></g>'''
 
 def dragon(p,i):
     B1,B2,TL,FT,AR,SN,DK,FIN,FL=p
@@ -102,10 +99,10 @@ def rabbit(p,i):
 <g class="c-arm"><ellipse cx="40" cy="94" rx="6.5" ry="12" fill="{AR}" stroke="{LN}" stroke-width=".7" transform="rotate(16 40 94)"/></g><g class="c-arm"><ellipse cx="80" cy="94" rx="6.5" ry="12" fill="{AR}" stroke="{LN}" stroke-width=".7" transform="rotate(-16 80 94)"/></g><path d="M41 103l-.4 2.6M43.6 103.2l.2 2.6M79 103l.4 2.6M76.4 103.2l-.2 2.6" stroke="{LN}" stroke-width="1" stroke-linecap="round"/>
 <path d="M44 76q16 12 32 0" fill="none" stroke="#c0392b" stroke-width="1.6"/><circle cx="60" cy="88" r="6.5" fill="#57b98a" stroke="#2f8a62" stroke-width="1.2"/><circle cx="60" cy="88" r="2.2" fill="#eaf7f0"/><path d="M56 85.4q2-2.4 5.4-2" stroke="#c9f0dd" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M60 82v-3" stroke="#c0392b" stroke-width="1.6"/><!--N--></g>
 <g class="c-head"><g class="c-ear"><ellipse cx="45" cy="18" rx="8" ry="22" fill="{EA}" stroke="{LN}" stroke-width=".8" transform="rotate(-10 45 18)"/><ellipse cx="45" cy="19" rx="4" ry="16" fill="#f7b8c4" transform="rotate(-10 45 19)"/><path d="M44 8q-1.6 10 1.4 22" stroke="#e99aab" stroke-width=".8" fill="none" stroke-linecap="round"/></g><g class="c-ear"><ellipse cx="75" cy="18" rx="8" ry="22" fill="{EA}" stroke="{LN}" stroke-width=".8" transform="rotate(10 75 18)"/><ellipse cx="75" cy="19" rx="4" ry="16" fill="#f7b8c4" transform="rotate(10 75 19)"/><path d="M76 8q1.6 10-1.4 22" stroke="#e99aab" stroke-width=".8" fill="none" stroke-linecap="round"/></g>
-<ellipse cx="60" cy="52" rx="31" ry="26" fill="url(#rbB{i})" stroke="{LN}" stroke-width=".8"/>{cheeks(56,LN,31)}<path d="M55.6 27l1.8 3 1.8-3.4 1.8 3.4 1.8-3" fill="none" stroke="{LN}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="60" cy="52" rx="31" ry="26" fill="url(#rbB{i})" stroke="{LN}" stroke-width=".8"/>{cheeks(56,LN,31)}
 <ellipse cx="53" cy="62" rx="8" ry="6.2" fill="#fff"/><ellipse cx="67" cy="62" rx="8" ry="6.2" fill="#fff"/>
 {eyes(46,74,50,3.7,IR)}<path d="M57 57.5q3-1.6 6 0q.2 2.4-3 3.2q-3.2-.8-3-3.2z" fill="#ef8fa3"/>{mouth(60.6,"#8a7f77")}<path d="M58.4 64.4v2.4h3.2v-2.4" fill="#fff" stroke="#cfc8bf" stroke-width=".5"/>
-<path d="M47 62l-10-1M47 64.5l-9 3M73 62l10-1M73 64.5l9 3" stroke="#cfc8bf" stroke-width=".8" stroke-linecap="round"/>{blush(60,.5)}<!--H--></g>'''
+{blush(60,.5)}<!--H--></g>'''
 
 def crane(p,i):
     W,W2,W3,LN=p; K='#262220'
