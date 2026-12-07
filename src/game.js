@@ -2,7 +2,7 @@
    очки и уровни, дневная цель, заморозка серии, магазин оформлений, достижения,
    карта пути, блиц, слово дня, итоги недели, продолжение урока, варианты порядка слов */
 
-const XPV={mc:2,listen:2,gap:3,pairs:3,build:4,typed:5,stype:6};
+const XPV={mc:2,listen:2,gap:3,pairs:3,odd:3,tone:3,build:4,typed:5,stype:6};
 const RANKS=[['新手','xīnshǒu','новичок'],['学生','xuésheng','ученик'],['好学生','hǎo xuésheng','прилежный ученик'],['读书人','dúshūrén','книгочей'],
   ['旅行者','lǚxíngzhě','путешественник'],['翻译','fānyì','переводчик'],['老师','lǎoshī','учитель'],['高手','gāoshǒu','мастер'],
   ['专家','zhuānjiā','знаток'],['学者','xuézhě','учёный'],['大师','dàshī','великий мастер'],['汉语通','Hànyǔ tōng','знаток китайского']];
@@ -368,6 +368,13 @@ document.addEventListener('click',e=>{
   if(g==='home'){go('home');return}
   if(g==='tab'){vRewards(b.dataset.tab);return}
   if(g==='blitz'){go('blitz');return}
+  if(g==='pairs'||g==='tones'){go(g);return}
+  if(g==='boss'){go('boss',b.dataset.th);return}
+  if(g==='hearts'){state.noHearts=!state.noHearts;save();vSettings();return}
+  if(g==='chest'){const m=state.chest;if(!m)return;state.chest=0;const r=Math.random();let t;
+    if(r<.1){state.boost=1;t='Бонус: двойные очки на весь следующий урок'}
+    else{const n=(r<.15?150:r<.4?60+Math.floor(Math.random()*41):15+Math.floor(Math.random()*26))*m;state.coins+=n;t='+'+n+' монет'+(r<.15?' · джекпот':'')}
+    save();fxBurst('coins');const c=b.closest('.chestcard');c.classList.add('open');c.querySelector('b').textContent=t;c.querySelector('.muted').textContent='Награда уже на счёте.';b.remove();return}
   if(g==='ap'){go('ap');return}
   if(g==='wodopen'){openWord(b.dataset.hz);return}
   if(g==='wodadd'){if(bkAdd(b.dataset.hz)){b.outerHTML='<span class="chip">в моих словах</span>';checkAch();save()}return}
@@ -438,4 +445,127 @@ function apRun(id,mode){
     <div class="row"><button class="btn primary big" data-act="apstart">К заданиям</button></div>`;
   document.getElementById('main').scrollTop=0;
   H={apstart:start,apback:()=>go('ap')};
+}
+
+/* ---------- спутник: выбранный персонаж сидит в углу занятия и реагирует на ответы ---------- */
+const buddyHTML=()=>`<span class="buddy" id="buddy" aria-hidden="true"><svg viewBox="0 0 120 130">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</svg></span>`;
+function buddy(m){const b=document.getElementById('buddy');if(!b)return;b.classList.remove('yay','sad','combo');void b.offsetWidth;b.classList.add(m)}
+
+/* ---------- сундук за урок ---------- */
+const CHEST='<svg class="chest" viewBox="0 0 64 56" aria-hidden="true"><path class="lid" d="M6 24q0-18 26-18t26 18z" fill="#b5722b" stroke="#6b3d12" stroke-width="2"/><rect x="6" y="24" width="52" height="26" rx="3" fill="#9a5d20" stroke="#6b3d12" stroke-width="2"/><path d="M6 32h52" stroke="#e2b13c" stroke-width="3"/><rect x="27" y="26" width="10" height="12" rx="2" fill="#f2c94c" stroke="#8a6a12" stroke-width="1.5"/></svg>';
+const chestHTML=()=>state.chest?`<div class="card chestcard">${CHEST}<div><b>${state.chest>1?'Золотой сундук':'Сундук за урок'}</b><div class="muted small">${state.chest>1?'Награда удвоена.':'Монеты или бонус.'}</div></div><button class="btn primary" data-g="chest">Открыть</button></div>`:'';
+
+/* ---------- новые задания: тоны и лишнее слово ---------- */
+const TONES=['āáǎà','ēéěè','īíǐì','ōóǒò','ūúǔù','ǖǘǚǜ'];
+// три неверных варианта пиньиня: те же слоги, но у одного или двух другой тон
+function toneVars(py){
+  const pos=[];[...py].forEach((c,i)=>{const g=TONES.find(t=>t.includes(c));if(g)pos.push([i,g])});
+  const out=new Set();
+  for(let k=0;k<60&&pos.length&&out.size<3;k++){const a=[...py];shuffle(pos).slice(0,pos.length>1&&Math.random()<.4?2:1).forEach(([i,g])=>{a[i]=g[Math.floor(Math.random()*4)]});if(a.join('')!==py)out.add(a.join(''))}
+  return out.size===3?[...out]:null;
+}
+const toneItem=w=>{const v=toneVars(w.py);return v?{type:'tone',w,vars:v,key:w.py}:null};
+// три слова одной темы (хотя бы одно из ws) и одно знакомое слово из другой; служебные и свои слова тему не задают
+function oddItem(ws){
+  const okT=w=>!'BM'.includes(w.th)&&!w.custom,pool=ALL.filter(w=>okT(w)&&(isKnown(w)||ws.includes(w)));
+  for(const b of shuffle(ws.filter(okT))){
+    const g=[b].concat(shuffle(pool.filter(w=>w.th===b.th&&w!==b)).slice(0,2));if(g.length<3)continue;
+    const o=shuffle(pool.filter(w=>w.th!==b.th&&isKnown(w)&&Math.abs(w.lv-b.lv)<=1))[0];if(!o)continue;
+    return {type:'odd',ws:g.concat([o]),o,th:b.th,key:o.hz};
+  }
+  return null;
+}
+
+/* ---------- босс темы: все слова темы изучены, остаётся победить стража ---------- */
+function bossReady(){
+  const T=Math.min(target(),MAXL);
+  return [...THO].filter(th=>th!=='B'&&!state.boss[T+th]&&(ws=>ws.length>=6&&ws.every(isKnown)&&ws.some(w=>st(w)!=='k'))(ALL.filter(w=>w.lv===T&&w.th===th&&!w.custom)));
+}
+function bossCard(){
+  const b=bossReady();if(!b.length)return '';
+  return `<div class="card side"><div class="eyebrow">Босс темы${b.length>1?' · ждут боя: '+b.length:''}</div><h3>Страж темы «${esc(TH[b[0]])}»</h3><p class="muted">Все слова темы изучены. Десять заданий без подсказок и три жизни. За победу золотой сундук.</p><div class="row"><button class="btn primary" data-g="boss" data-th="${b[0]}">В бой</button></div></div>`;
+}
+function vBoss(th){
+  const T=Math.min(target(),MAXL),pick=shuffle(ALL.filter(w=>w.lv===T&&w.th===th&&!w.custom)).slice(0,10);if(pick.length<6){go('home');return}
+  const set=new Set(pick.map(w=>w.hz)),foe=CHARS.find(c=>c.id===(state.char==='dragon-black'?'dragon-red':'dragon-black'));
+  const items=pick.map((w,k)=>{const m=k%5,s=m===3&&easiest(SENT.filter(s=>s.lv<=T&&s.zh.includes(w.hz)),set)[0];
+    return s?{type:'gap',w,s}:m===1?{type:'mc',dir:'rz',w}:m===2&&toneItem(w)||(m===4&&canListen()?{type:'listen',w}:{type:'mc',dir:'zr',w})});
+  const od=oddItem(pick);if(od)items.push(od);
+  runTasks({title:'Босс темы',boss:{name:'Страж темы «'+TH[th]+'»',svg:foe.svg},hearts:true,items:mixTypes(items),retry:false,newSet:new Set(),exam:true,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>go('home'),onFail:()=>go('boss',th),onDone:()=>{
+    state.boss[T+th]=1;state.chest=2;addXP(20);save();fxBurst(state.fx||'star');
+    view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Победа</div><h2>Страж темы «${esc(TH[th])}» повержен</h2>${chestHTML()}<div class="row"><button class="btn primary big" data-act="home2">На главную</button></div></div>`;
+    H={home2:()=>go('home')};
+  }});
+}
+
+/* ---------- пары на время ---------- */
+let pairsT=0;
+function vPairs(){
+  clearInterval(pairsT);
+  let pool=ALL.filter(w=>isKnown(w)&&!w.custom);if(pool.length<36)pool=ALL.filter(w=>w.lv<=Math.max(1,Math.min(target(),MAXL)));
+  const start=()=>{
+    const ws=shuffle(pool).filter((w,i,a)=>a.findIndex(x=>gloss(x)===gloss(w)||x.ru===w.ru)===i).slice(0,18);
+    let round=0,pen=0,sel=null,left=0,miss=0;const t0=Date.now(),sec=()=>(Date.now()-t0)/1000+pen;
+    const draw=()=>{const g=ws.slice(round*6,round*6+6),L=shuffle(g),R=shuffle(g);left=g.length;sel=null;
+      view.innerHTML=`<div class="row" style="justify-content:space-between"><div class="eyebrow">Пары на время · раунд ${round+1} из 3</div><div class="row"><span class="bscore" id="pt">${sec().toFixed(1)}</span><button class="btn ghost" data-act="pquit" style="min-height:40px;padding:8px 14px">Выйти</button></div></div>
+        <div class="card task"><div class="pairs"><div class="col">${L.map(w=>`<button class="pair zh" data-act="ppl" data-hz="${esc(w.hz)}">${esc(w.hz)}</button>`).join('')}</div>
+        <div class="col">${R.map(w=>`<button class="pair" data-act="ppr" data-hz="${esc(w.hz)}">${esc(w.ru.length>34?gloss(w):w.ru)}</button>`).join('')}</div></div></div>`};
+    const end=()=>{clearInterval(pairsT);const t=+sec().toFixed(1),rec=!state.pbest||t<state.pbest;if(rec)state.pbest=t;addXP(rec?20:10);save();
+      view.innerHTML=`<div class="card next"><div class="eyebrow">Пары собраны</div><div class="score">${t} с</div><p class="muted">${rec?'Новый рекорд. ':'Рекорд: '+state.pbest+' с. '}Ошибок: ${miss}${miss?' (по 3 секунды штрафа)':''}.</p>
+        <div class="row"><button class="btn primary big" data-act="pagain">Ещё раз</button><button class="btn ghost" data-act="pquit">К тренировкам</button></div></div>`;
+      if(rec)fxBurst(state.fx||'star')};
+    pairsT=setInterval(()=>{if(current!=='pairs'){clearInterval(pairsT);return}const e=document.getElementById('pt');if(e)e.textContent=sec().toFixed(1)},100);
+    H.ppl=b=>{view.querySelectorAll('.pair.sel').forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel')};
+    H.ppr=b=>{if(!sel)return;
+      if(sel.dataset.hz===b.dataset.hz){[sel,b].forEach(x=>{x.classList.remove('sel','no');x.classList.add('ok');x.disabled=true});sel=null;left--;
+        if(!left){round++;if(round<3)draw();else end()}}
+      else{miss++;pen+=3;const a=sel;[a,b].forEach(x=>{x.classList.remove('no');void x.offsetWidth;x.classList.add('no')});a.classList.remove('sel');sel=null}};
+    H.pagain=()=>vPairs();
+    draw();
+  };
+  view.innerHTML=`<div class="card next"><div class="eyebrow">Пары на время</div><h2>18 пар в три раунда</h2><p class="muted">Сначала нажми иероглиф, потом его перевод. Время идёт без остановки, ошибка добавляет 3 секунды. ${state.pbest?'Лучшее время: '+state.pbest+' с.':''}</p>
+    <div class="row"><button class="btn primary big" data-act="pstart">Старт</button><button class="btn ghost" data-act="pquit">Назад</button></div></div>`;
+  H.pstart=start;H.pquit=()=>{clearInterval(pairsT);go('train')};
+}
+
+/* ---------- тренировка тонов ---------- */
+function vTones(){
+  let pool=ALL.filter(isKnown);if(pool.length<10)pool=ALL.filter(w=>w.lv<=Math.max(1,Math.min(target(),MAXL)));
+  const items=shuffle(pool).map(toneItem).filter(Boolean).slice(0,10);if(!items.length){go('train');return}
+  runTasks({title:'Тоны',items,retry:false,newSet:new Set(),exam:true,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{save();go('train')},onDone:res=>{
+    save();const all=[...res.values()],pass=all.filter(Boolean).length;
+    view.innerHTML=`<div class="card next"><div class="eyebrow">Тоны</div><div class="score">${pass} / ${all.length}</div><div class="row"><button class="btn primary big" data-act="again">Ещё 10 слов</button><button class="btn ghost" data-act="back">К тренировкам</button></div></div>`;
+    H={again:()=>go('tones'),back:()=>go('train')};
+  }});
+}
+
+/* ---------- сценка: диалог по ролям, свои реплики выбираешь сам ---------- */
+function playScene(d,onDone){
+  if(!state.dlg[d.id]){state.dlg[d.id]=1;addXP(5)}save();H={};taskOn=true;
+  const txt=l=>l[1].join(''),alt=shuffle(DLG.filter(x=>x!==d&&x.lv<=d.lv).flatMap(x=>x.l));
+  const av=`<svg viewBox="0 0 120 130" aria-hidden="true">${(CHARS.find(c=>c.id===state.char)||CHARS[0]).svg}</svg>`;
+  let k=0,good=0,asked=0;
+  const line=(x,i)=>`<div class="dl ${x[0]==='B'?'b':''}"><span class="sp${x[0]==='A'?' av':''}">${x[0]==='A'?av:'Ты'}</span><div class="dbody">
+    <div class="zhline left">${x[1].map(t=>tokHTML(t,null,true)).join('')}</div><div class="dru" hidden>${esc(x[2])}</div>
+    <div class="row"><button class="say" data-act="dsay" data-k="${i}">Слушать</button><button class="say" data-act="dru">Перевод</button><button class="say" data-flag="${esc(txt(x)+' | '+x[2])}">Отметить ошибку</button></div></div></div>`;
+  function draw(){
+    while(k<d.l.length&&d.l[k][0]==='A')k++; // реплики собеседника появляются сами
+    const x=d.l[k],end=k>=d.l.length;let ask='';
+    if(!end){const opts=shuffle([x].concat(alt.filter((y,i,a)=>txt(y)!==txt(x)&&a.findIndex(z=>txt(z)===txt(y))===i).slice(0,2)));asked++;
+      window.__it={type:'scene',key:txt(x)};
+      ask=`<div class="card task"><div class="muted small" style="text-align:center">Твоя реплика. Выбери ту, что подходит по смыслу</div><div class="opts one">${opts.map(y=>`<button class="opt" data-act="spick" data-k="${esc(txt(y))}"><span class="zh" style="font-family:var(--font-zh);font-size:20px">${esc(txt(y))}</span></button>`).join('')}</div></div>`}
+    view.innerHTML=`<div><div class="eyebrow">Сценка · ${esc(TH[d.th])} · ${LVNAME[d.lv]}</div><h2>${esc(d.t)}</h2></div>
+      <div class="card dlg">${d.l.slice(0,k).map(line).join('')}</div>${ask}
+      ${end?`<div class="card next"><div class="eyebrow">Сценка сыграна</div><p class="muted">Верных реплик с первого раза: ${good} из ${asked}. Нажми на слово в диалоге, чтобы увидеть пиньинь и перевод.</p><div class="row"><button class="btn primary big" data-act="ddone">Дальше</button></div></div>`:''}`;
+    const m=document.getElementById('main');m.scrollTop=m.scrollHeight;
+    if(k&&d.l[k-1][0]==='A')auto(txt(d.l[k-1]));
+  }
+  let busy=false,slip=-1;
+  H.spick=b=>{if(busy)return;const x=d.l[k],ok=b.dataset.k===txt(x);
+    if(!ok){b.classList.add('no');b.disabled=true;slip=k;return} // можно выбирать, пока не найдёшь верную
+    busy=true;b.classList.add('ok');if(slip!==k){good++;addXP(2)}setTimeout(()=>{busy=false;k++;draw()},450)};
+  H.dsay=b=>speak(txt(d.l[+b.dataset.k]));
+  H.dru=b=>{const el=b.closest('.dbody').querySelector('.dru');el.hidden=!el.hidden};
+  H.ddone=()=>{try{speechSynthesis.cancel()}catch(e){};taskOn=false;onDone()};
+  draw();
 }

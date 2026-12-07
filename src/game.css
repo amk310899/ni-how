@@ -194,3 +194,28 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .aprow:first-of-type{border-top:0}
 .apt{display:flex;flex-direction:column;gap:2px}
 .gnote{background:var(--soft);border-radius:10px;padding:8px 10px}
+/* ---------- спутник, жизни, комбо, босс, сундук ---------- */
+.buddy{width:40px;height:44px;flex:none;display:inline-block;transform-origin:50% 100%}
+.buddy svg{width:100%;height:100%;display:block}
+.buddy.yay{animation:bdyay .5s}.buddy.combo{animation:bdcombo .7s}.buddy.sad{animation:bdsad .6s}
+@keyframes bdyay{40%{transform:translateY(-8px) scale(1.06)}}
+@keyframes bdcombo{25%{transform:translateY(-12px) rotate(-10deg) scale(1.15)}60%{transform:translateY(-6px) rotate(10deg) scale(1.1)}}
+@keyframes bdsad{30%{transform:translateX(-3px) scaleY(.9)}60%{transform:translateX(3px) scaleY(.88)}100%{transform:scaleY(1)}}
+.hud{display:inline-flex;align-items:center;gap:8px}
+.lives{display:inline-flex;gap:3px}
+.lives i{width:16px;height:15px;background:var(--bad);clip-path:path('M8 15C2 10 0 7 0 4.2A4.2 4.2 0 0 1 8 2.4 4.2 4.2 0 0 1 16 4.2C16 7 14 10 8 15z')}
+.lives i.off{background:var(--line)}
+.combo{font-weight:800;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);animation:pulse .4s}
+.boss{display:flex;gap:12px;align-items:center}
+.boss svg{width:54px;height:58px;flex:none}
+.boss>div{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.boss .hp{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.boss .hp i{display:block;height:100%;background:var(--bad);border-radius:999px;transition:width .4s}
+.chestcard{display:flex;gap:14px;align-items:center;text-align:left}
+.chestcard>div{flex:1;min-width:0}
+.chest{width:56px;height:50px;flex:none}
+.chestcard.open .chest .lid{transform:translateY(-6px) rotate(-8deg);transform-origin:8px 24px;transition:transform .3s}
+.tonepy{font-family:var(--font-py);font-size:22px}
+.opts.one{grid-template-columns:1fr}
+.dl .sp.av{background:none;border-radius:0;height:40px}
+.dl .sp.av svg{width:36px;height:40px}
