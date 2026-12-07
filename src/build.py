@@ -15,7 +15,7 @@ for l in open('/home/claude/app/fix.txt', encoding='utf8'):
 fixed = set()
 sents, bad = [], []
 import itertools
-for line in itertools.chain(open('/home/claude/app/sent.txt', encoding='utf8'), open('/home/claude/app/sent2.txt', encoding='utf8'), open('/home/claude/app/sent4.txt', encoding='utf8')):
+for line in itertools.chain(open('/home/claude/app/sent.txt', encoding='utf8'), open('/home/claude/app/sent2.txt', encoding='utf8'), open('/home/claude/app/sent4.txt', encoding='utf8'), open('/home/claude/app/sent5.txt', encoding='utf8')):
     line = line.strip()
     if not line: continue
     zh, ru = line.split('|')

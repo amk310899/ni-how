@@ -135,6 +135,7 @@ function contPlan(){
   if(state.level===null)return {t:'Выбрать уровень',go:()=>go('pick')};
   const r=state.resume;
   if(r&&r.items&&r.pos<r.items.length)return {t:'Продолжить урок',s:'задание '+(r.done+1)+' из '+r.total,go:()=>go('lesson',{resume:true})};
+  if(r&&!r.items&&r.ws)return {t:'Продолжить урок',s:'слово '+((r.intro||0)+1)+' из '+r.ws.length,go:()=>go('lesson',{resume:true})};
   const due=dueList(),t=target(),q=queue(),more=q.length>0;
   if(due.length)return {t:'Повторить слова',s:Math.min(20,due.length)+' из '+due.length+' на сегодня',go:()=>go('review','srs')};
   if(examDueNow(more))return {t:'Мини-экзамен',s:Math.min(EXAM,examPool().length)+' слов без подсказок',go:()=>go('exam')};

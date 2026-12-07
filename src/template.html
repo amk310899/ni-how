@@ -116,6 +116,7 @@ applyUI();
 .tabs.dtabs button,.tabs.q4 button{width:100%;padding:10px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 @media (min-width:760px){.tabs.dtabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs.q4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pkmore{margin-top:10px}.pkmore summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
+#nav button.paused::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:17px;line-height:1.45;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -510,7 +511,7 @@ const core=w=>w.ru.split(/[,;(]/)[0].trim().toLowerCase();
 const long=hz=>hz.length>3?' long':'';
 
 /* ---------- состояние ---------- */
-function adoptUI(){if(state.ui){Object.assign(UI,state.ui);saveUI();applyUI();syncUI()}}
+function adoptUI(){for(const k in stash)delete stash[k];if(state.ui){Object.assign(UI,state.ui);saveUI();applyUI();syncUI()}}
 function saveUI(){try{localStorage.setItem('hsk-ui',JSON.stringify(UI))}catch(e){}}
 function smoothUI(){const r=document.documentElement;r.classList.add('theming');applyUI();saveUI();syncUI();clearTimeout(smoothUI.t);smoothUI.t=setTimeout(()=>r.classList.remove('theming'),650)}
 function syncUI(){const b=document.getElementById('pkm');if(b)b.setAttribute('aria-pressed',UI.pick?'true':'false');
@@ -753,14 +754,25 @@ new MutationObserver(list=>{for(const m of list){let el=m.target.nodeType===1?m.
 /* ---------- навигация ---------- */
 let H={};
 let taskOn=false;
+// приостановленные экраны по вкладкам: урок или тренировка ждут, пока человек смотрит другую вкладку
+const stash={};
+const tabOf=name=>({cards:'train',write:'train',dialog:'train',grammar:'home',gram:'home',sim:'home',ap:'train',blitz:'train',rewards:'home',listen:'train',lesson:'home',exam:'home',review:'home',screen:'home',pick:'home'})[name]||name;
+const markTabs=()=>document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('paused',!!stash[b.dataset.nav]));
 function go(name,arg){
   current=name;H={};taskOn=false;applyLook();
-  const nav={cards:'train',write:'train',dialog:'train',grammar:'home',gram:'home',sim:'home',ap:'train',blitz:'train',rewards:'home',listen:'train',lesson:'home',exam:'home',review:'home',screen:'home',pick:'home'}[name]||name;
+  const nav=tabOf(name);delete stash[nav];markTabs();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.nav===nav)));
   ({ap:vAp,blitz:vBlitz,rewards:vRewards,train:vTrain,cards:vCards,write:vWrite,dialog:d=>showDialog(d,()=>go('train')),grammar:vGrammar,gram:vGram,sim:vSim,listen:vListen,home:vHome,pick:vPick,screen:vScreen,lesson:vLesson,exam:vExam,review:vReview,dict:vDict,settings:vSettings})[name](arg);
   document.getElementById('main').scrollTop=0;
 }
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(state.level===null&&b.dataset.nav!=='settings'){go('pick');return}go(b.dataset.nav)});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(state.level===null&&b.dataset.nav!=='settings'){go('pick');return}
+  const to=b.dataset.nav,from=tabOf(current),m=document.getElementById('main');closeChar();
+  // уходим с вкладки посреди урока или тренировки: убираем экран целиком в сторону, обработчики остаются при нём
+  if(to!==from&&(current!==from||taskOn)&&current!=='blitz'){const f=document.createDocumentFragment();while(view.firstChild)f.appendChild(view.firstChild);stash[from]={f,H,current,taskOn,y:m.scrollTop}}
+  const s=stash[to];
+  if(to!==from&&s){delete stash[to];view.textContent='';view.appendChild(s.f);H=s.H;current=s.current;taskOn=s.taskOn;
+    document.querySelectorAll('#nav button').forEach(x=>x.setAttribute('aria-current',String(x.dataset.nav===to)));m.scrollTop=s.y;markTabs();return}
+  go(to);markTabs()});
 view.addEventListener('click',e=>{
   const fl=e.target.closest('[data-flag]');
   if(fl){flag(fl.dataset.flag);fl.textContent='Отмечено';fl.disabled=true;return}
@@ -806,7 +818,7 @@ function openWord(hz){
     <div class="bkbox"><div class="muted small">Перевод из словаря БКРС, сокращённый</div><a class="small" href="https://bkrs.info/slovo.php?ch=${encodeURIComponent(hz)}" target="_blank" rel="noopener">Полная статья на bkrs.info</a></div>`;
     modal.hidden=false;sheet.scrollTop=0;sheet.querySelector('[data-m="close"]').focus({preventScroll:true});return}
   mChar=hz;mWriter=null;
-  const ex=SENT.find(s=>s.zh.includes(hz)),gs=GR.filter(g=>g.k.includes(hz)),ss=simOf(hz);
+  const ex=easiest(SENT.filter(s=>s.zh.includes(hz)),new Set([hz]))[0],gs=GR.filter(g=>g.k.includes(hz)),ss=simOf(hz);
   sheet.innerHTML=`<div class="shead"><div class="eyebrow">Слово · ${LVNAME[w.lv]} · ${esc(TH[w.th]||'')}</div><button class="btn ghost sm" data-m="close">Закрыть</button></div>
   <div><div class="wtop"><div class="cpy">${esc(w.py)}</div><div class="big">${chars(hz)}</div></div><div class="cru" style="margin-top:8px">${esc(w.ru)}</div><div class="row"><button class="say" data-m="say">Произнести</button><span class="muted small">Нажми на иероглиф, чтобы узнать его значение</span></div></div>
   ${ex?`<div><div class="muted small">Пример</div><div class="zhline left">${ex.zh.map(t=>tokHTML(t,null,true)).join('')}</div><div class="muted">${esc(ex.ru.replace(/[()]/g,''))}</div></div>`:''}
@@ -908,7 +920,7 @@ function vHome(){
     next=`<div class="eyebrow">Следующий урок</div><h2>${ws.length} слов${re?`, из них ${re} на повторении`:''}</h2>
     <div class="chips">${ths}</div>
     <p class="muted">До мини-экзамена: ${Math.max(0,(pool.length>=EXAM?(state.examLater||0)+EXAM:EXAM)-pool.length)} слов. Всего в очереди на изучение: ${q.length}.</p>
-    <div class="row"><button class="btn primary big" data-act="lesson">${state.resume?'Продолжить урок':'Начать урок'}</button></div>`;
+    <div class="row"><button class="btn primary big" data-act="lesson">${state.resume?'Продолжить урок':'Начать урок'}</button>${state.resume?'<button class="btn" data-act="relesson">Начать заново</button>':''}</div>`;
   }
   const lv=l=>{
     if(l>MAXL)return `<div class="card lv"><b>${LVNAME[l]}</b><div class="meter"></div><span class="muted small">${LVTOTAL[l]} слов, ещё не загружены</span></div>`;
@@ -956,6 +968,7 @@ function vHome(){
   H.screen=()=>go('screen',t);
   H.skip=()=>{state.scr[t]=true;save();go('home')};
   H.lesson=()=>go('lesson',state.resume?{resume:true}:undefined);
+  H.relesson=()=>{const r=state.resume;if(r){state.resume={ws:r.ws,th:r.th,intro:0};save()}go('lesson',r&&r.th?{th:r.th}:undefined)};
   H.exam=()=>go('exam');
 }
 
@@ -1278,6 +1291,10 @@ function runTasks(o){
 }
 
 /* ---------- урок ---------- */
+// сколько в предложении слов, которых человек ещё не знает (слова текущего урока не считаются)
+const unkN=(s,skip)=>s.zh.filter(t=>!(skip&&skip.has(t))&&WM.get(t)&&!isKnown(WM.get(t))).length;
+// самое понятное предложение из подходящих: меньше незнакомых слов, при равенстве короче
+const easiest=(arr,skip)=>shuffle(arr).sort((a,b)=>unkN(a,skip)-unkN(b,skip)||a.zh.length-b.zh.length);
 function pickSents(ws,newSet,n){
   const mx=Math.max(...ws.map(w=>w.lv));
   const unk=s=>s.zh.filter(t=>!newSet.has(t)&&WM.get(t)&&!isKnown(WM.get(t))).length;
@@ -1289,11 +1306,12 @@ function vLesson(arg){
   // незаконченный урок: восстанавливаем слова, задания и место, где остановились
   let R=null;
   if(arg&&arg.resume){try{const r=state.resume,rw=r.ws.map(h=>WM.get(h));if(rw.some(w=>!w||!'ur'.includes(st(w))))throw 0;
-      R={ws:rw,items:deser(r.items),init:{pos:r.pos,done:r.done,total:r.total,res:r.res,log:r.log}};arg=r.th?{th:r.th}:undefined}catch(e){state.resume=null;save();go('home');return}}
+      R=r.items?{ws:rw,items:deser(r.items),init:{pos:r.pos,done:r.done,total:r.total,res:r.res,log:r.log}}:{ws:rw,intro:r.intro||0};arg=r.th?{th:r.th}:undefined}catch(e){state.resume=null;save();go('home');return}}
   const ws=R?R.ws:(arg&&arg.th?themeQueue(arg.th):queue()).slice(0,LESSON);if(!ws.length){go('home');return}
-  const newSet=new Set(ws.map(w=>w.hz));let i=0;
+  const newSet=new Set(ws.map(w=>w.hz));let i=R&&R.intro||0;
   function intro(){
-    const w=ws[i],ex=SENT.find(s=>s.zh.includes(w.hz)&&s.lv<=Math.max(w.lv,target()));
+    state.resume={ws:ws.map(w=>w.hz),th:arg&&arg.th||'',intro:i};save();
+    const w=ws[i],ex=easiest(SENT.filter(s=>s.zh.includes(w.hz)&&s.lv<=Math.max(w.lv,target())),newSet)[0];
     view.innerHTML=`
     <div class="row" style="justify-content:space-between"><div class="eyebrow">Новые слова · ${esc(TH[w.th])}</div><span class="muted small">${i+1} из ${ws.length}</span></div>
     <div class="prog"><i style="--from:${100*i/ws.length}%;width:${100*(i+1)/ws.length}%"></i></div>
@@ -1316,7 +1334,7 @@ function vLesson(arg){
     const ts=all.slice().sort((x,y)=>x.zh.length-y.zh.length).slice(0,1);
     let sents=all.filter(s=>!ts.includes(s)).slice(0,2);if(!sents.length)sents=all.slice(0,2);
     const warm=shuffle(hardList().filter(w=>!newSet.has(w.hz))).slice(0,2).map(w=>({type:'mc',dir:'zr',w}));
-    const gaps=shuffle(ws).map(w=>{const s=shuffle(SENT.filter(s=>s.lv<=mx&&s.zh.includes(w.hz)&&!sents.includes(s)&&!ts.includes(s)))[0];if(!s)return null;
+    const gaps=shuffle(ws).map(w=>{const s=easiest(SENT.filter(s=>s.lv<=mx&&s.zh.includes(w.hz)&&!sents.includes(s)&&!ts.includes(s)),newSet)[0];if(!s)return null;
       const mates=shuffle([...new Set(CONF.filter(c=>c.includes(w.hz)).flat().concat(simOf(w.hz).flatMap(x=>x.k)))].filter(k=>k!==w.hz&&!s.zh.includes(k)&&WM.get(k))).slice(0,3);
       const fill=distract(w,3).map(x=>x.hz).filter(k=>!mates.includes(k)&&!s.zh.includes(k));
       return {type:'gap',w,s,opts:[w.hz].concat(mates,fill).slice(0,4)}}).filter(Boolean).slice(0,3);
@@ -1343,7 +1361,7 @@ function vLesson(arg){
       };dlg?showDialog(dlg,fin):fin();
     }});
   };
-  if(R){runL(R.items,R.init);return}
+  if(R&&R.items){runL(R.items,R.init);return}
   intro();
 }
 
@@ -1357,7 +1375,7 @@ function vExam(){
   if(state.autoBackup&&examPool().length)backupFile();
   const ws=examPool().slice(0,EXAM);if(!ws.length){go('home');return}
   const set=new Set(ws.map(w=>w.hz)),mx=Math.max(...ws.map(w=>w.lv));
-  const sents=shuffle(SENT.filter(s=>s.lv<=mx&&s.zh.some(x=>set.has(x)))).slice(0,4);
+  const sents=easiest(SENT.filter(s=>s.lv<=mx&&s.zh.some(x=>set.has(x))),set).slice(0,4);
   const items=wordItems(ws).concat(sents.map((s,k)=>({type:'build',dir:k%2?'rz':'zr',s})));
   runTasks({title:'Мини-экзамен · без подсказок',items,retry:false,newSet:new Set(),exam:true,onAnswer:(w,ok)=>mark(w,ok),onQuit:()=>{save();go('home')},onDone:(res,sres)=>{
     const fail=ws.filter(w=>res.get(w.hz)===false),pass=ws.length-fail.length,sok=sres.filter(r=>r.ok).length;
@@ -1466,7 +1484,7 @@ function mixTypes(items){
 function vGram(g){
   if(!g){go('grammar');return}
   // предложения берём по очереди на каждое слово структуры, чтобы ответом бывали все её варианты
-  const per=g.k.map(k=>shuffle(SENT.filter(s=>s.zh.includes(k))).sort((a,b)=>a.lv-b.lv||a.zh.length-b.zh.length).slice(0,12)).filter(a=>a.length);
+  const gk=new Set(g.k),per=g.k.map(k=>shuffle(SENT.filter(s=>s.zh.includes(k))).sort((a,b)=>unkN(a,gk)-unkN(b,gk)||a.lv-b.lv||a.zh.length-b.zh.length).slice(0,12)).filter(a=>a.length);
   const pool=[];for(let i=0;i<12;i++)for(const a of shuffle(per))if(a[i]&&!pool.includes(a[i]))pool.push(a[i]);
   const others=[...new Set(GR.filter(x=>x!==g&&Math.abs(x.lv-g.lv)<=1).flatMap(x=>x.k))].filter(k=>!g.k.includes(k)&&k.length<=2);
   // варианты ответа: сначала парные слова той же структуры, затем слова, которые с ними путают
@@ -1761,7 +1779,7 @@ function vSettings(){
   H.imp=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(!d||d.v!==1)throw 0;state=Object.assign(fresh(),d);rebuild(state.custom);adoptUI();applyLook();save();msg('Прогресс загружен')}catch(e){msg('Код не распознан: проверь, что он вставлен целиком')}};
   H.rst1=()=>{document.getElementById('rst').innerHTML='<span>Точно удалить весь прогресс?</span><button class="btn bad" data-act="rst2">Да, удалить</button><button class="btn" data-act="rst0">Отмена</button>'};
   H.rst0=()=>vSettings();
-  H.rst2=()=>{state=fresh();rebuild([]);save();go('pick')};
+  H.rst2=()=>{for(const k in stash)delete stash[k];state=fresh();rebuild([]);save();go('pick')};
 }
 
 loadLocal();syncLabel();go(state.level===null?'pick':'home');initCloud();bkInit();
