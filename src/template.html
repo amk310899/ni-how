@@ -756,13 +756,16 @@ let H={};
 let taskOn=false;
 // приостановленные экраны по вкладкам: урок или тренировка ждут, пока человек смотрит другую вкладку
 const stash={};
-const tabOf=name=>({boss:'home',pairs:'train',tones:'train',cards:'train',write:'train',dialog:'train',grammar:'home',gram:'home',sim:'home',ap:'train',blitz:'train',rewards:'home',listen:'train',lesson:'home',exam:'home',review:'home',screen:'home',pick:'home'})[name]||name;
-const markTabs=()=>document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('paused',!!stash[b.dataset.nav]));
+const tabOf=name=>({mix:'train',dialogs:'train',boss:'home',pairs:'train',tones:'train',cards:'train',write:'train',dialog:'train',grammar:'train',gram:'train',sim:'home',ap:'train',blitz:'train',rewards:'home',listen:'train',lesson:'home',exam:'home',review:'home',screen:'home',pick:'home'})[name]||name;
+const markTabs=()=>document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('paused',!!stash[b.dataset.nav]||(b.dataset.nav==='settings'&&bkDue())));
+// пора напомнить о резервной копии: показываем точкой на вкладке «Настройки» и карточкой вверху настроек
+const bkNewDue=()=>typeof bkState!=='undefined'&&FS_OK&&bkState==='none'&&!state.bkAsked;
+const bkDue=()=>typeof bkState!=='undefined'&&(bkNewDue()||(bkState!=='on'&&bkState!=='ask'&&Object.keys(state.st).length>0&&today()-Math.max(state.lastBackup||0,state.bkNag||0)>=1));
 function go(name,arg){
   current=name;H={};taskOn=false;applyLook();
   const nav=tabOf(name);delete stash[nav];markTabs();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.nav===nav)));
-  ({boss:vBoss,pairs:vPairs,tones:vTones,ap:vAp,blitz:vBlitz,rewards:vRewards,train:vTrain,cards:vCards,write:vWrite,dialog:d=>showDialog(d,()=>go('train')),grammar:vGrammar,gram:vGram,sim:vSim,listen:vListen,home:vHome,pick:vPick,screen:vScreen,lesson:vLesson,exam:vExam,review:vReview,dict:vDict,settings:vSettings})[name](arg);
+  ({mix:vMix,dialogs:vDialogs,boss:vBoss,pairs:vPairs,tones:vTones,ap:vAp,blitz:vBlitz,rewards:vRewards,train:vTrain,cards:vCards,write:vWrite,dialog:d=>showDialog(d,()=>go('train')),grammar:vGrammar,gram:vGram,sim:vSim,listen:vListen,home:vHome,pick:vPick,screen:vScreen,lesson:vLesson,exam:vExam,review:vReview,dict:vDict,settings:vSettings})[name](arg);
   document.getElementById('main').scrollTop=0;
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(state.level===null&&b.dataset.nav!=='settings'){go('pick');return}
@@ -922,6 +925,8 @@ function vHome(){
     <p class="muted">До мини-экзамена: ${Math.max(0,(pool.length>=EXAM?(state.examLater||0)+EXAM:EXAM)-pool.length)} слов. Всего в очереди на изучение: ${q.length}.</p>
     <div class="row"><button class="btn primary big" data-act="lesson">${state.resume?'Продолжить урок':'Начать урок'}</button>${state.resume?'<button class="btn" data-act="relesson">Начать заново</button>':''}</div>`;
   }
+  // главное действие уже на большой кнопке вверху: здесь его не дублируем
+  const ck=contPlan().k;next=next.replace(new RegExp('<button class="btn primary big" data-act="'+ck+'">[^<]*</button>'),'');
   const lv=l=>{
     if(l>MAXL)return `<div class="card lv"><b>${LVNAME[l]}</b><div class="meter"></div><span class="muted small">${LVTOTAL[l]} слов, ещё не загружены</span></div>`;
     const c=counts(l),p=x=>(100*x/c.n).toFixed(1)+'%';
@@ -930,40 +935,27 @@ function vHome(){
     <span class="muted small">${c.k+c.m} из ${c.n} знаю · ${c.u+c.r+c.l} в работе</span></div>`;
   };
   const due=dueList(),hard=hardList();
-  const rev=due.length?`<div class="card next"><div class="eyebrow">Интервальное повторение</div><h2>Пора повторить: ${due.length} слов</h2>
+  const rev=due.length&&ck!=='review'?`<div class="card next"><div class="eyebrow">Интервальное повторение</div><h2>Пора повторить: ${due.length} слов</h2>
     <p class="muted">Сданные слова возвращаются через 1, 3, 7, 16 и 35 дней. Ошибся: интервал начинается заново.</p>
     <div class="row"><button class="btn primary big" data-act="review">Повторить ${Math.min(20,due.length)} слов</button></div></div>`:'';
   const hrd=hard.length?`<div class="card side"><div class="eyebrow">Трудные слова</div><h3>${hard.length} слов, в которых ты ошибался два раза и больше</h3>
     <div class="chips">${hard.slice(0,8).map(w=>`<span class="chip" style="font-family:var(--font-zh)">${esc(w.hz)}</span>`).join('')}</div>
     <div class="row"><button class="btn" data-act="hard">Потренировать трудные</button></div></div>`:'';
   H.review=()=>go('review','srs');H.hard=()=>go('review','hard');
-  const gdone=GR.filter(g=>state.gr[g.id]).length,gn=GR.find(g=>!state.gr[g.id]);
-  const gcard=`<div class="card side"><div class="eyebrow">Грамматика</div><h3>Изучено структур: ${gdone} из ${GR.length}</h3>
-    <div class="meter"><i class="m" style="width:${100*gdone/GR.length}%"></i></div>
-    <p class="muted">${gn?'Следующая по порядку: '+esc(gn.t)+'.':'Все структуры пройдены, можно повторять любую.'} В каждой: объяснение, примеры, задания, диалог и тест.</p>
-    <div class="row"><button class="btn primary" data-act="gnext">${gn?'Учить по порядку':'Повторить с начала'}</button><button class="btn" data-act="gall">Выбрать структуру</button></div></div>`;
   const post=!examDue&&pool.length>=EXAM?`<div class="card side"><div class="eyebrow">Отложенный экзамен</div><h3>Ждут экзамена: ${pool.length} слов</h3><p class="muted">Экзамен снова станет обязательным, когда наберётся ${(state.examLater||0)+EXAM} слов.</p><div class="row"><button class="btn" data-act="exam">Сдать сейчас</button></div></div>`:'';
   const bkAge=state.lastBackup?today()-state.lastBackup:null,has=Object.keys(state.st).length>0;
   const bkAsk=bkState==='ask'?`<div class="card side"><div class="eyebrow">Папка с копиями</div><h3>Подтверди доступ к папке</h3><p class="muted">Браузер просит разрешение заново после перезапуска. После этого приложение само проверит, нет ли в папке более свежей копии.</p><div class="row"><button class="btn primary" data-act="bkgrant">Разрешить и проверить копию</button></div></div>`:'';
   const bkInfo=bkNote?`<div class="card side"><div class="eyebrow">Резервная копия</div><p style="margin:0">${esc(bkNote)}</p><div class="row"><button class="btn sm" data-act="bkok">Понятно</button></div></div>`:'';
-  const bkNew=FS_OK&&bkState==='none'&&!state.bkAsked?`<div class="card side"><div class="eyebrow">Папка для копий</div><h3>Создать папку «${BKNAME}» для прогресса?</h3><p class="muted">Откроется системное окно в «Документах». Подтверди доступ один раз: приложение само создаст папку «${BKNAME}», будет сохранять в неё прогресс и при запуске загружать оттуда свежую копию.</p><div class="row"><button class="btn primary" data-act="bkcreate">Создать папку для копий</button><button class="btn ghost" data-act="bkskip">Не сейчас</button><span class="muted small" id="bkcmsg"></span></div></div>`:'';
-  H.bkcreate=async()=>{try{await bkPick();go('home')}catch(e){if(e&&e.name!=='AbortError'){const m=document.getElementById('bkcmsg');if(m)m.textContent='Браузер не дал доступ к папке. Попробуй ещё раз в настройках.'}}};
-  H.bkskip=()=>{state.bkAsked=true;save();go('home')};
   H.bkgrant=async()=>{await bkGrant();go(state.level===null?'pick':'home')};
   H.bkok=()=>{bkNote='';go('home')};
-  const bk=!bkNew&&bkState!=='on'&&bkState!=='ask'&&has&&today()-Math.max(state.lastBackup||0,state.bkNag||0)>=1?`<div class="card side"><div class="eyebrow">Резервная копия</div><h3>${bkAge===null?'Копия прогресса ещё не сохранялась':'Последняя копия: '+bkAge+' дн. назад'}</h3><p class="muted">Файл с копией защитит прогресс, если браузер очистит данные или ты сменишь устройство.</p><div class="row"><button class="btn primary" data-act="bksave">Сохранить копию в файл</button><button class="btn ghost" data-act="bklater">Напомнить позже</button><span class="muted small" id="bkmsg"></span></div></div>`:'';
-  H.bksave=async()=>{const n=await backupFile();if(n)go('home');else document.getElementById('bkmsg').textContent='Не удалось сохранить файл. Воспользуйся кодом в настройках.'};
-  H.bklater=()=>{state.bkNag=today();save();go('home')};
   view.innerHTML=`
-  ${pickGreet()}${heroHTML()}${weekCard()}${bkInfo}${bkAsk}${chestHTML()}${rev}<div class="card next">${next}</div>${bossCard()}${bkNew}${wodHTML()}${bk}${post}${gcard}${hrd}
+  ${pickGreet()}${heroHTML()}${weekCard()}${bkInfo}${bkAsk}${chestHTML()}${rev}<div class="card next">${next}</div>${bossCard()}${wodHTML()}${post}${hrd}
   <div><div class="row" style="justify-content:space-between"><h3>Прогресс по уровням</h3><span class="muted small">Мой уровень: ${LVNAME[state.level]}</span></div></div>
   <div class="levels">${[1,2,3,4,5].map(lv).join('')}</div>
   ${progHTML()}
   <div class="legend"><span class="k">знал заранее</span><span class="m">сдано на экзамене</span><span class="l">пройдено, ждёт экзамена</span><span class="r">на повторном изучении</span><span>ещё не изучено</span></div>`;
   H.theme=b=>{const th=b.dataset.th,T=Math.min(target(),MAXL);
     if(themeQueue(th).length)go('lesson',{th});else go('cards',shuffle(ALL.filter(w=>w.lv===T&&w.th===th)).slice(0,20))};
-  H.gnext=()=>{const g=GR.find(g=>!state.gr[g.id])||GR[0];go('gram',g)};
-  H.gall=()=>go('grammar');
   H.later=()=>{state.examLater=examPool().length;save();go('home')};
   H.screen=()=>go('screen',t);
   H.skip=()=>{state.scr[t]=true;save();go('home')};
@@ -1618,27 +1610,56 @@ function sources(){
 let dlgLv=0;
 function vTrain(){
   if(state.level===null){go('pick');return}
-  const src=sources();
-  const btns=act=>src.map(s=>`<button class="btn" data-act="${act}" data-k="${s.k}" ${s.ws.length?'':'disabled'}>${s.t} · ${s.ws.length}</button>`).join('');
-  view.innerHTML=`<div><h1>Тренировка</h1><p class="muted">Свободная практика. На статус слов и экзамены не влияет, но «Не помню» добавляет слову ошибку.</p></div>
-  <div class="card side"><div class="eyebrow">По учебнику</div><h3>${esc(apTitle())}</h3><p class="muted">Слова и структуры по урокам: HSK 3, уроки 11–20, и HSK 4, уроки 1–10. Задания каждый раз разные.</p><div class="row"><button class="btn primary" data-g="ap">Открыть</button></div></div>
-  <div class="card side"><div class="eyebrow">Блиц</div><h3>60 секунд на скорость</h3><p class="muted">Слово и четыре перевода, сколько успеешь за минуту. Рекорд: ${state.blitz||0}.</p><div class="row"><button class="btn primary" data-g="blitz">Начать блиц</button></div></div>
-  <div class="card side"><div class="eyebrow">Пары на время</div><h3>18 пар в три раунда</h3><p class="muted">Соединяй иероглиф с переводом как можно быстрее. Ошибка добавляет 3 секунды. ${state.pbest?'Лучшее время: '+state.pbest+' с.':'Рекорда пока нет.'}</p><div class="row"><button class="btn primary" data-g="pairs">Начать</button></div></div>
-  <div class="card side"><div class="eyebrow">Тоны</div><h3>Поймай тон</h3><p class="muted">Слышишь слово и видишь иероглифы, выбираешь пиньинь с верными тонами. По 10 слов из тех, что ты уже знаешь.</p><div class="row"><button class="btn primary" data-g="tones">Начать</button></div></div>
-  <div class="card side"><div class="eyebrow">Карточки</div><h3>Повтор по карточкам</h3><p class="muted">С одной стороны иероглиф, с другой пиньинь и перевод. По 20 карточек за раз.</p><div class="row">${btns('cards')}</div></div>
-  <div class="card side"><div class="eyebrow">Аудирование</div><h3>Слушаем и выбираем перевод</h3><p class="muted">Иероглиф не показывается, только звук. По 10 слов за раз. Нужен китайский голос в браузере.</p><div class="row">${state.noAudio?'<span class="muted">Включён режим без аудирования, выключи его в настройках.</span>':btns('listen')}</div></div>
-  <div class="card side"><div class="eyebrow">Диалоги</div><h3>Диалоги по ситуациям</h3><p class="muted">Нажми на уровень, чтобы раскрыть список. Повторное нажатие сворачивает его.</p>
-    <div class="tabs q4">${[1,2,3,4].map(l=>{const ds=DLG.filter(d=>d.lv===l);return `<button data-act="dlv" data-lv="${l}" aria-pressed="${l===dlgLv}">${LVNAME[l]} · ${ds.filter(d=>state.dlg[d.id]).length}/${ds.length}</button>`}).join('')}</div>
-    ${dlgLv?`<div class="glist">${DLG.filter(d=>d.lv===dlgLv).map(d=>`<button class="grow" data-act="dlg" data-id="${d.id}"><span><b>${esc(d.t)}</b><br><span class="muted small">${esc(TH[d.th])}</span></span><span class="stat ${state.dlg[d.id]?'m':''}">${state.dlg[d.id]?'прочитан':'новый'}</span></button>`).join('')}</div>`:''}</div>
-  <div class="card side"><div class="eyebrow">Грамматика</div><h3>Справочник: ${GR.length} правил</h3><p class="muted">Подробные объяснения, задания, диалоги и тесты по каждой структуре.</p><div class="row"><button class="btn" data-act="gram">Открыть грамматику</button></div></div>
-  <div class="card side"><div class="eyebrow">Письмо</div><h3>Пишем иероглифы пальцем</h3><p class="muted">Черты нужно вести в правильном порядке. По 8 слов за раз.</p><div class="row">${btns('write')}</div></div>`;
-  const get=k=>shuffle(src.find(s=>s.k===k).ws);
-  H.cards=b=>go('cards',get(b.dataset.k).slice(0,20));
-  H.write=b=>go('write',get(b.dataset.k).filter(w=>[...w.hz].every(c=>STROKES[c])).slice(0,8));
-  H.listen=b=>go('listen',get(b.dataset.k).slice(0,10));
-  H.dlg=b=>go('dialog',DLG.find(d=>d.id===b.dataset.id));
-  H.dlv=b=>{dlgLv=dlgLv===+b.dataset.lv?0:+b.dataset.lv;const y=document.getElementById('main').scrollTop;vTrain();document.getElementById('main').scrollTop=y};
+  const src=sources(),T=Math.min(target(),MAXL);
+  let cur=src.find(x=>x.k===state.tset&&x.ws.length)||src.find(x=>x.k==='learned'&&x.ws.length>=10)||src.find(x=>x.k==='lv'+T);
+  const ws=cur.ws,n=ws.length,wr=ws.filter(w=>[...w.hz].every(c=>STROKES[c])).length;
+  const gdone=GR.filter(g=>state.gr[g.id]).length,dn=DLG.filter(d=>state.dlg[d.id]).length;
+  const tile=(act,zh,t,d,dis)=>`<button class="ttile" ${act} ${dis?'disabled':''}><span class="tzh">${zh}</span><b>${t}</b><span>${d}</span></button>`;
+  const name={learned:'Изученные',hard:'Трудные',my:'Мои слова'};
+  view.innerHTML=`<div><h1>Тренировка</h1><p class="muted">Свободная практика. На статус слов не влияет, но ошибки запоминаются в «Трудных словах».</p></div>
+  <div class="card side"><div class="eyebrow">Какие слова тренируем</div>
+    <div class="wsets">${src.map(x=>`<button data-act="tset" data-k="${x.k}" aria-pressed="${x===cur}" ${x.ws.length?'':'disabled'}>${name[x.k]||LVNAME[+x.k.slice(2)]}<i>${x.ws.length}</i></button>`).join('')}</div>
+    <button class="btn primary big wide" data-act="mix">Смешанная тренировка · ${Math.min(12,n)} слов</button>
+    <p class="muted small" style="margin:0">Приложение само подберёт задания разных видов: перевод, на слух, тоны, предложения.</p></div>
+  <h3 class="tgrp">Слова</h3><div class="tgrid">
+    ${tile('data-act="cards"','卡','Карточки','Переворачиваешь и вспоминаешь · 20 шт.')}
+    ${tile('data-act="listen"','听','Аудирование',state.noAudio?'Выключено в настройках':'Только звук, выбираешь перевод · 10 шт.',state.noAudio)}
+    ${tile('data-act="write"','写','Письмо',wr?'Пишешь иероглиф пальцем по чертам · 8 шт.':'Для этих слов нет порядка черт',!wr)}
+    ${tile('data-act="tones"','声','Тоны','Слышишь слово, выбираешь тоны · 10 шт.')}</div>
+  <h3 class="tgrp">На скорость</h3><div class="tgrid">
+    ${tile('data-g="blitz"','快','Блиц',`60 секунд, сколько успеешь · рекорд ${state.blitz||0}`)}
+    ${tile('data-g="pairs"','对','Пары на время',state.pbest?`18 пар · рекорд ${state.pbest} с`:'18 пар в три раунда')}</div>
+  <h3 class="tgrp">Тексты и правила</h3><div class="tgrid">
+    ${tile('data-act="dlgs"','话','Диалоги',`Прочитано ${dn} из ${DLG.length}`)}
+    ${tile('data-act="gram"','法','Грамматика',`Изучено ${gdone} из ${GR.length} структур`)}
+    ${tile('data-g="ap"','书',esc(apTitle()),'Слова и структуры по урокам учебника')}</div>
+  <p class="muted small">Блиц и пары берут уже знакомые слова, диалоги и грамматика — все уровни. Выбор слов выше влияет на остальное.</p>`;
+  const get=()=>shuffle(ws);
+  H.tset=b=>{state.tset=b.dataset.k;save();const y=document.getElementById('main').scrollTop;vTrain();document.getElementById('main').scrollTop=y};
+  H.mix=()=>go('mix',get().slice(0,12));
+  H.cards=()=>go('cards',get().slice(0,20));
+  H.write=()=>go('write',get().filter(w=>[...w.hz].every(c=>STROKES[c])).slice(0,8));
+  H.listen=()=>go('listen',get().slice(0,10));
+  H.tones=()=>go('tones',get());
+  H.dlgs=()=>go('dialogs');
   H.gram=()=>go('grammar');
+}
+function vMix(ws){
+  if(!ws||!ws.length){go('train');return}
+  runTasks({title:'Смешанная тренировка',items:wordItems(ws),retry:false,newSet:new Set(),exam:true,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{save();go('train')},onDone:res=>{
+    save();const fail=ws.filter(w=>res.get(w.hz)===false);
+    view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Тренировка завершена</div><div class="score">${ws.length-fail.length} / ${ws.length}</div>${failHTML(fail)}<div class="row"><button class="btn primary big" data-act="again">Ещё раз</button><button class="btn ghost" data-act="back">К тренировкам</button></div></div>`;
+    H={again:()=>{const s=sources().find(x=>x.k===state.tset);go('mix',shuffle(s&&s.ws.length?s.ws:ws).slice(0,12))},back:()=>go('train')};
+  }});
+}
+function vDialogs(){
+  if(!dlgLv)dlgLv=Math.min(target(),MAXL);
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><h1>Диалоги</h1><button class="btn ghost" data-act="back">К тренировкам</button></div>
+  <div class="tabs q4">${[1,2,3,4].map(l=>{const ds=DLG.filter(d=>d.lv===l);return `<button data-act="dlv" data-lv="${l}" aria-pressed="${l===dlgLv}">${LVNAME[l]} · ${ds.filter(d=>state.dlg[d.id]).length}/${ds.length}</button>`}).join('')}</div>
+  <div class="glist">${DLG.filter(d=>d.lv===dlgLv).map(d=>`<button class="grow" data-act="dlg" data-id="${d.id}"><span><b>${esc(d.t)}</b><br><span class="muted small">${esc(TH[d.th])}</span></span><span class="stat ${state.dlg[d.id]?'m':''}">${state.dlg[d.id]?'прочитан':'новый'}</span></button>`).join('')}</div>`;
+  H.dlg=b=>go('dialog',DLG.find(d=>d.id===b.dataset.id));
+  H.dlv=b=>{dlgLv=+b.dataset.lv;vDialogs()};
+  H.back=()=>go('train');
 }
 let cardSide='hz';
 function vCards(ws){
@@ -1766,26 +1787,36 @@ function vMy(){
 //__GAMEJS__
 
 /* ---------- настройки ---------- */
+const setOpen=new Set(['learn']);
+const sg=(k,t,d)=>`<details class="sgrp" data-s="${k}" ${setOpen.has(k)?'open':''}><summary><b>${t}</b><span class="muted small">${d}</span></summary><div class="sgbody">`;
+function bkCards(){
+  if(!bkDue())return '';const age=state.lastBackup?today()-state.lastBackup:null;
+  if(bkNewDue())return `<div class="card side"><div class="eyebrow">Папка для копий</div><h3>Создать папку «${BKNAME}» для прогресса?</h3><p class="muted">Откроется системное окно в «Документах». Подтверди доступ один раз: приложение будет само сохранять туда прогресс и при запуске загружать свежую копию.</p><div class="row"><button class="btn primary" data-act="bkcreate">Создать папку</button><button class="btn ghost" data-act="bkskip">Не сейчас</button><span class="muted small" id="bkcmsg"></span></div></div>`;
+  return `<div class="card side"><div class="eyebrow">Резервная копия</div><h3>${age===null?'Копия прогресса ещё не сохранялась':'Последняя копия: '+age+' дн. назад'}</h3><p class="muted">Файл с копией защитит прогресс, если браузер очистит данные или ты сменишь устройство.</p><div class="row"><button class="btn primary" data-act="bksave">Сохранить копию в файл</button><button class="btn ghost" data-act="bklater">Напомнить завтра</button></div></div>`;
+}
 function vSettings(){
   view.innerHTML=`<div><h1>Настройки</h1></div>
   <div class="card pkonly"><h3>Пикми режим</h3>
     <div class="row"><button class="btn" data-g="look">Сменить оформление</button></div>
     <details class="pkmore"><summary>Ещё</summary><div class="pkset"><input id="pkname" placeholder="Имя" aria-label="Имя" maxlength="30" value="${esc(UI.name||'')}"><input id="pkbd" placeholder="ДД.ММ" aria-label="Дата" inputmode="decimal" maxlength="5" value="${esc(UI.bday||'')}"><button class="btn" data-pk="save">Сохранить</button></div><div id="pkmsg" style="margin-top:8px"></div></details></div>
-  <div class="card"><h3>Цель, озвучка и размер</h3><p class="muted">Дневная цель в очках. Урок из 5 слов даёт примерно 60–80 очков.</p>
-    <div class="row"><div class="seg">${[[50,'50 · лёгкая'],[100,'100 · обычная'],[150,'150 · серьёзная']].map(x=>`<button data-g="goal" data-v="${x[0]}" aria-pressed="${state.goal===x[0]}">${x[1]}</button>`).join('')}</div></div>
-    <div class="row" style="margin-top:10px"><div class="seg">${[[1,'Обычная речь'],[2,'Медленная речь']].map(x=>`<button data-g="rate" data-v="${x[0]}" aria-pressed="${(state.rate||1)===x[0]}">${x[1]}</button>`).join('')}</div>
-    <button class="btn" data-g="bighz">Крупные иероглифы: ${state.bigHz?'включены':'выключены'}</button></div>
-    <p class="muted small">Повторное нажатие «Произнести» на том же слове всегда звучит медленно.</p></div>
+  ${bkCards()}
+  ${sg('learn','Обучение','цель, уровень, задания')}
+  <div class="card"><h3>Дневная цель</h3><p class="muted">В очках. Урок из 5 слов даёт примерно 60–80 очков.</p>
+    <div class="row"><div class="seg">${[[50,'50 · лёгкая'],[100,'100 · обычная'],[150,'150 · серьёзная']].map(x=>`<button data-g="goal" data-v="${x[0]}" aria-pressed="${state.goal===x[0]}">${x[1]}</button>`).join('')}</div></div></div>
   <div class="card"><h3>Уровень</h3><p class="muted">Сейчас: ${state.level===null?'не выбран':LVNAME[state.level]}. Смена уровня не стирает отметки, сделанные вручную и на экзаменах.</p>
     <div class="row"><button class="btn" data-act="pick">Выбрать уровень заново</button>
     ${[1,2,3,4].map(l=>`<button class="btn ghost" data-act="scr" data-lv="${l}">Проверить карточками ${LVNAME[l]}</button>`).join('')}</div></div>
   <div class="card"><h3>Экзамен и повторение</h3><p class="muted">Половина вопросов требует набрать ответ с клавиатуры: пиньинь без тонов (например, pengyou) или иероглифы. Если выключить, везде будет выбор из четырёх вариантов.</p>
     <div class="row"><button class="btn" data-act="typed">Ввод с клавиатуры: ${state.typed?'включён':'выключен'}</button><button class="btn" data-g="hearts">Жизни в уроках: ${state.noHearts?'выключены':'включены'}</button></div></div>
+  </div></details>
+  ${sg('sound','Звук и вид','озвучка, размер иероглифов')}
+  <div class="card"><h3>Озвучка и размер</h3><div class="row"><div class="seg">${[[1,'Обычная речь'],[2,'Медленная речь']].map(x=>`<button data-g="rate" data-v="${x[0]}" aria-pressed="${(state.rate||1)===x[0]}">${x[1]}</button>`).join('')}</div>
+    <button class="btn" data-g="bighz">Крупные иероглифы: ${state.bigHz?'включены':'выключены'}</button></div>
+    <p class="muted small">Повторное нажатие «Произнести» на том же слове всегда звучит медленно.</p></div>
   <div class="card"><h3>Звук</h3><p class="muted">В режиме без аудирования нет заданий на слух и слова не озвучиваются сами. Кнопки «Произнести» и «Слушать» продолжают работать.</p>
     <div class="row"><button class="btn" data-act="noaudio">Режим без аудирования: ${state.noAudio?'включён':'выключен'}</button></div></div>
-  <div class="card"><h3>Отмеченные ошибки: ${state.flags.length}</h3><p class="muted">Фразы и слова, которые ты отметил кнопкой «Отметить ошибку». Скопируй список и отправь на исправление.</p>
-    <textarea id="flags" aria-label="Отмеченные ошибки" readonly>${esc(state.flags.join('\n'))}</textarea>
-    <div class="row"><button class="btn" data-act="fcopy" ${state.flags.length?'':'disabled'}>Скопировать список</button><button class="btn ghost" data-act="fclear" ${state.flags.length?'':'disabled'}>Очистить</button><span class="muted small" id="fmsg"></span></div></div>
+  </div></details>
+  ${sg('backup','Резервные копии и перенос','папка, файл, код')}
   <div class="card"><h3>Автоматическая копия в папку</h3>
     ${FS_OK?`<p class="muted">${{none:'Папка не создана. Нажми кнопку: откроется системное окно в «Документах», подтверди доступ, и приложение само создаст там папку «'+BKNAME+'». Дальше оно само сохраняет в неё копию после каждого изменения и при запуске загружает самую свежую.',on:'Подключена папка «'+esc(bkDir?bkDir.name:'')+'». Новая версия приложения обращается к ней же. Копия обновляется сама, при запуске загружается самая свежая из найденных в папке.',ask:'Папка «'+esc(bkDir?bkDir.name:'')+'» выбрана, но браузер просит подтвердить доступ.',err:'Не удалось записать в папку. Выбери её заново.'}[bkState]}</p>
     <div class="row">${bkState==='ask'?'<button class="btn primary" data-act="bkgrant">Разрешить доступ</button>':''}<button class="btn ${bkState==='none'?'primary':''}" data-act="bkpick">${bkState==='none'?'Создать папку для копий':'Создать папку в другом месте'}</button>${bkState!=='none'?'<button class="btn ghost" data-act="bkoff">Отключить папку</button>':''}</div>
@@ -1799,12 +1830,21 @@ function vSettings(){
   <div class="card"><h3>Перенос прогресса кодом</h3><p class="muted">Запасной способ без файла: скопируй код и вставь его на другом устройстве.</p>
     <textarea id="code" aria-label="Код прогресса"></textarea>
     <div class="row"><button class="btn" data-act="exp">Показать и скопировать мой код</button><button class="btn" data-act="imp">Загрузить прогресс из кода</button><span class="muted small" id="msg"></span></div></div>
+  </div></details>
+  ${sg('other','Прочее','отмеченные ошибки, о программе, сброс')}
+  <p class="muted">Фразы и слова, которые ты отметил кнопкой «Отметить ошибку». Скопируй список и отправь на исправление.</p>
+    <textarea id="flags" aria-label="Отмеченные ошибки" readonly>${esc(state.flags.join('\n'))}</textarea>
+    <div class="row"><button class="btn" data-act="fcopy" ${state.flags.length?'':'disabled'}>Скопировать список</button><button class="btn ghost" data-act="fclear" ${state.flags.length?'':'disabled'}>Очистить</button><span class="muted small" id="fmsg"></span></div></div>
   <div class="card"><h3>О данных</h3><p class="muted">Версия приложения: __VER__ от __VDATE__. Списки слов: HSK 3.0, редакция 2025 года. Порядок черт: библиотека Hanzi Writer и данные Make Me a Hanzi (открытые лицензии).</p></div>
   <div class="card"><h3>Сброс</h3><p class="muted">Удаляет весь прогресс без возможности восстановления.</p>
-    <div class="row" id="rst"><button class="btn bad" data-act="rst1">Сбросить прогресс</button></div></div>`;
+    <div class="row" id="rst"><button class="btn bad" data-act="rst1">Сбросить прогресс</button></div></div></div></details>`;
+  view.querySelectorAll('details.sgrp').forEach(d=>d.addEventListener('toggle',()=>{d.open?setOpen.add(d.dataset.s):setOpen.delete(d.dataset.s)}));
+  H.bkcreate=async()=>{try{await bkPick();vSettings()}catch(e){if(e&&e.name!=='AbortError'){const m=document.getElementById('bkcmsg');if(m)m.textContent='Браузер не дал доступ к папке. Попробуй ещё раз.'}}};
+  H.bkskip=()=>{state.bkAsked=true;save();vSettings();markTabs()};
+  H.bklater=()=>{state.bkNag=today();save();vSettings();markTabs()};
   const msg=t=>document.getElementById('msg').textContent=t;
   const bmsg=t=>{document.getElementById('bkmsg').textContent=t};
-  H.bksave=async()=>{const n=await backupFile();if(n){vSettings();bmsg('Копия сохранена: '+n)}else bmsg('Не удалось сохранить файл. Воспользуйся кодом ниже.')};
+  H.bksave=async()=>{const n=await backupFile();if(n){vSettings();markTabs();bmsg('Копия сохранена: '+n)}else bmsg('Не удалось сохранить файл. Воспользуйся кодом ниже.')};
   H.bkauto=()=>{state.autoBackup=!state.autoBackup;save();vSettings()};
   H.bkpick=async()=>{try{await bkPick();vSettings()}catch(e){if(e&&e.name!=='AbortError')document.getElementById('bkdmsg').textContent='Браузер не дал доступ к папке. Попробуй другую папку или сохраняй копию кнопкой ниже.'}};
   H.bkgrant=async()=>{await bkGrant();vSettings()};

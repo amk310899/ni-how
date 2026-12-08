@@ -174,13 +174,13 @@ function checkAch(){
 function contPlan(){
   if(state.level===null)return {t:'Выбрать уровень',go:()=>go('pick')};
   const r=state.resume;
-  if(r&&r.items&&r.pos<r.items.length)return {t:'Продолжить урок',s:'задание '+(r.done+1)+' из '+r.total,go:()=>go('lesson',{resume:true})};
-  if(r&&!r.items&&r.ws)return {t:'Продолжить урок',s:'слово '+((r.intro||0)+1)+' из '+r.ws.length,go:()=>go('lesson',{resume:true})};
+  if(r&&r.items&&r.pos<r.items.length)return {k:'lesson',t:'Продолжить урок',s:'задание '+(r.done+1)+' из '+r.total,go:()=>go('lesson',{resume:true})};
+  if(r&&!r.items&&r.ws)return {k:'lesson',t:'Продолжить урок',s:'слово '+((r.intro||0)+1)+' из '+r.ws.length,go:()=>go('lesson',{resume:true})};
   const due=dueList(),t=target(),q=queue(),more=q.length>0;
-  if(due.length)return {t:'Повторить слова',s:Math.min(20,due.length)+' из '+due.length+' на сегодня',go:()=>go('review','srs')};
-  if(examDueNow(more))return {t:'Мини-экзамен',s:Math.min(EXAM,examPool().length)+' слов без подсказок',go:()=>go('exam')};
-  if(t<=MAXL&&!state.scr[t])return {t:'Проверить, что уже знаю',s:LVNAME[t],go:()=>go('screen',t)};
-  if(more)return {t:'Новый урок',s:q.slice(0,LESSON).map(w=>w.hz).join(' · '),go:()=>go('lesson')};
+  if(due.length)return {k:'review',t:'Повторить слова',s:Math.min(20,due.length)+' из '+due.length+' на сегодня',go:()=>go('review','srs')};
+  if(examDueNow(more))return {k:'exam',t:'Мини-экзамен',s:Math.min(EXAM,examPool().length)+' слов без подсказок',go:()=>go('exam')};
+  if(t<=MAXL&&!state.scr[t])return {k:'screen',t:'Проверить, что уже знаю',s:LVNAME[t],go:()=>go('screen',t)};
+  if(more)return {k:'lesson',t:'Новый урок',s:q.slice(0,LESSON).map(w=>w.hz).join(' · '),go:()=>go('lesson')};
   const g=GR.find(g=>!state.gr[g.id]);
   if(g)return {t:'Грамматика',s:g.t,go:()=>go('gram',g)};
   return {t:'Блиц на время',s:'60 секунд',go:()=>go('blitz')};
@@ -200,8 +200,7 @@ function heroHTML(){
 function wodPick(){const L=BK.extra.filter(x=>x[3]<=6&&x[0].length>=2&&x[2].length>3);if(!L.length)return null;return L[(today()*7919)%L.length]}
 function wodHTML(){
   const x=wodPick();if(!x)return '';const have=state.custom.some(c=>c.hz===x[0]);
-  return `<div class="card side wod"><div class="eyebrow">Слово дня · HSK ${x[3]}</div><div class="py">${esc(x[1])}</div><div class="zh">${esc(x[0])}</div><div>${esc(x[2])}</div>
-    <div class="row"><button class="btn sm" data-g="wodopen" data-hz="${esc(x[0])}">Открыть карточку</button>${have?'<span class="chip">в моих словах</span>':`<button class="btn sm" data-g="wodadd" data-hz="${esc(x[0])}">В мои слова</button>`}</div></div>`;
+  return `<div class="wodline"><span class="eyebrow">Слово дня</span><button class="wodw" data-g="wodopen" data-hz="${esc(x[0])}"><span class="zh">${esc(x[0])}</span><span class="py">${esc(x[1])}</span><span class="wru">${esc(x[2].split(/[;,]/)[0])}</span></button>${have?'':`<button class="btn sm ghost" data-g="wodadd" data-hz="${esc(x[0])}" aria-label="Добавить в мои слова">+ в мои</button>`}</div>`;
 }
 
 /* ---------- итоги недели ---------- */
@@ -453,8 +452,8 @@ function vAp(){
   const row=l=>{const r=state.ap[l.id]||{},open=apOpen===l.id;
     const list=!open?'':`<div class="dict">${l.w.map(h=>WM.get(h)).filter(Boolean).map(w=>`<div class="drow"><span class="hz">${esc(w.hz)}</span><span class="py">${esc(w.py)}</span><span class="ru">${esc(w.ru)}</span></div>`).join('')}</div>
       ${l.gr.map(g=>`<div class="gnote"><b>${linkHz(g.t)}</b> <span class="muted">${esc(g.m)}</span><div class="small">${linkHz(g.r)}</div></div>`).join('')}`;
-    return `<div class="aprow"><div class="apt"><b>Урок ${l.n}${l.t?'. '+esc(l.t):''}</b><span class="muted small">${l.w.length} слов${l.gr.length?' · '+l.gr.length+' структур':''}${r.n?' · пройдено раз: '+r.n+' · лучший результат '+r.best+'%':''}</span></div>
-      <div class="row"><button class="btn sm primary" data-act="apgo" data-id="${l.id}" data-mode="all">${l.gr.length?'Всё вместе':'Тренировать'}</button>${l.gr.length?`<button class="btn sm" data-act="apgo" data-id="${l.id}" data-mode="w">Слова</button><button class="btn sm" data-act="apgo" data-id="${l.id}" data-mode="g">Структуры</button>`:''}<button class="btn sm ghost" data-act="aplist" data-id="${l.id}">${open?'Скрыть список':'Список'}</button></div>${list}</div>`};
+    return `<div class="aprow"><div class="apt"><b>Урок ${l.n}${l.t?'. '+esc(l.t):''}</b><span class="muted small">${l.w.length} слов${l.gr.length?' · '+l.gr.length+' структур':''}${r.n?' · пройдено раз: '+r.n+' · лучший результат '+r.best+'%':''}${r.c?' · карточки: '+r.c+' раз':''}</span></div>
+      <div class="row"><button class="btn sm" data-act="apcards" data-id="${l.id}">По карточкам</button><button class="btn sm primary" data-act="apgo" data-id="${l.id}" data-mode="all">${l.gr.length?'Всё вместе':'Тренировать'}</button>${l.gr.length?`<button class="btn sm" data-act="apgo" data-id="${l.id}" data-mode="w">Слова</button><button class="btn sm" data-act="apgo" data-id="${l.id}" data-mode="g">Структуры</button>`:''}<button class="btn sm ghost" data-act="aplist" data-id="${l.id}">${open?'Скрыть список':'Список'}</button></div>${list}</div>`};
   view.innerHTML=`<div class="row" style="justify-content:space-between"><h1>${esc(apTitle())}</h1><button class="btn ghost sm" data-act="apback">К тренировкам</button></div>
     <div class="card"><p class="muted" style="margin:0 0 10px">Слова и структуры по урокам учебника. Каждый запуск собирает новый набор заданий: выбор перевода, пары, аудирование, набор с клавиатуры, пропуски и сборка предложений. Слова с ошибками попадаются чаще.</p>
       <div class="row"><button class="btn primary" data-act="apgo" data-id="mix" data-mode="all">Случайная смесь по всем урокам</button></div></div>
@@ -462,6 +461,7 @@ function vAp(){
   H.apback=()=>go('train');
   H.aplist=b=>{apOpen=apOpen===b.dataset.id?'':b.dataset.id;const y=document.getElementById('main').scrollTop;vAp();document.getElementById('main').scrollTop=y};
   H.apgo=b=>apRun(b.dataset.id,b.dataset.mode);
+  H.apcards=b=>apCards(b.dataset.id);
 }
 function apRun(id,mode){
   const mix=id==='mix',Ls=mix?AP.L:[AP.L.find(l=>l.id===id)];
@@ -584,13 +584,13 @@ function vPairs(){
 }
 
 /* ---------- тренировка тонов ---------- */
-function vTones(){
-  let pool=ALL.filter(isKnown);if(pool.length<10)pool=ALL.filter(w=>w.lv<=Math.max(1,Math.min(target(),MAXL)));
+function vTones(ws){
+  let pool=ws&&ws.length?ws:ALL.filter(isKnown);if(pool.length<10&&!(ws&&ws.length))pool=ALL.filter(w=>w.lv<=Math.max(1,Math.min(target(),MAXL)));
   const items=shuffle(pool).map(toneItem).filter(Boolean).slice(0,10);if(!items.length){go('train');return}
   runTasks({title:'Тоны',items,retry:false,newSet:new Set(),exam:true,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{save();go('train')},onDone:res=>{
     save();const all=[...res.values()],pass=all.filter(Boolean).length;
     view.innerHTML=`<div class="card next"><div class="eyebrow">Тоны</div><div class="score">${pass} / ${all.length}</div><div class="row"><button class="btn primary big" data-act="again">Ещё 10 слов</button><button class="btn ghost" data-act="back">К тренировкам</button></div></div>`;
-    H={again:()=>go('tones'),back:()=>go('train')};
+    H={again:()=>go('tones',ws),back:()=>go('train')};
   }});
 }
 
@@ -650,3 +650,48 @@ function bsay(k,sel){
 }
 // персонаж с репликой на итоговых экранах
 const cheerHTML=k=>`<div class="cheer"><span class="chr big ${k==='fail'?'':'happy'}"><svg viewBox="0 0 120 130" aria-hidden="true">${charSVG()}</svg></span><span class="bubble">${sayHTML(pickSay(k))}</span></div>`;
+
+/* ---------- упрощённый режим «По карточкам»: все слова урока, вправо — запомнил, влево — карточка вернётся в конец ---------- */
+function apCards(id){
+  const L=AP.L.find(l=>l.id===id);if(!L){go('ap');return}
+  const all=L.w.map(h=>WM.get(h)).filter(Boolean),deck=shuffle(all);let done=0,busy=false;const again=new Set();
+  taskOn=true;
+  const finish=()=>{
+    taskOn=false;const r=state.ap[id]||{n:0,best:0};state.ap[id]=Object.assign(r,{c:(r.c||0)+1});addXP(Math.min(20,all.length));save();
+    const nx=AP.L[AP.L.indexOf(L)+1];
+    view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Урок ${L.n} · по карточкам</div><h2>Все ${all.length} слов пройдены</h2>${cheerHTML('done')}
+      <p class="muted">С первого раза: ${all.length-again.size}. Возвращались ещё раз: ${again.size}.</p>
+      <div class="row">${nx?`<button class="btn primary big" data-act="apnext">Следующий урок: ${nx.g}, урок ${nx.n}</button>`:''}<button class="btn" data-act="aprepeat">Ещё раз этот урок</button><button class="btn ghost" data-act="apback">К урокам</button></div></div>`;
+    H={apnext:()=>apCards(nx.id),aprepeat:()=>apCards(id),apback:()=>go('ap')};
+  };
+  function draw(){
+    if(!deck.length){finish();return}
+    const w=deck[0];
+    view.innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="eyebrow">${L.g} · урок ${L.n} · по карточкам</div><h2>Запомнил слово?</h2></div><button class="btn ghost sm" data-act="apquit">Выйти</button></div>
+    <div class="row" style="justify-content:space-between"><span class="muted small">Запомнено ${done} из ${all.length}${deck.length>all.length-done?'':''}</span><span class="muted small">осталось карточек: ${deck.length}</span></div>
+    <div class="prog"><i style="width:${100*done/all.length}%"></i></div>
+    <div class="deck"><div class="swipe flipc" id="sw" tabindex="0" role="button" aria-label="Перевернуть карточку">
+      <span class="tag no">ЕЩЁ РАЗ</span><span class="tag yes">ЗАПОМНИЛ</span>
+      <div class="fc-in">
+        <div class="face front"><div class="hz${long(w.hz)}">${esc(w.hz)}</div><span class="hint">Нажми, чтобы перевернуть</span></div>
+        <div class="face back"><div class="hzs">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><div class="ru${w.ru.length>45?' long':''}">${esc(w.ru)}</div><button class="say" data-act="apsay">Произнести</button><span class="hint">Вправо: запомнил. Влево: покажу ещё раз</span></div>
+      </div></div></div>
+    <div class="swipebtns two"><button class="btn bad" data-act="apno">← Ещё раз</button><button class="btn good" data-act="apyes">Запомнил →</button></div>`;
+    const el=document.getElementById('sw'),yesT=el.querySelector('.yes'),noT=el.querySelector('.no');let x0=null,dx=0,moved=false;
+    el.addEventListener('pointerdown',e=>{if(e.target.closest('[data-act]'))return;x0=e.clientX;dx=0;moved=false;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+    el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>8)moved=true;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;yesT.style.opacity=Math.max(0,Math.min(1,dx/90));noT.style.opacity=Math.max(0,Math.min(1,-dx/90))});
+    const up=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90){decide(dx>0);return}
+      el.style.transition='transform .2s';el.style.transform='';yesT.style.opacity=0;noT.style.opacity=0;
+      if(!moved){el.classList.toggle('flip');if(el.classList.contains('flip'))auto(w.hz)}};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    el.addEventListener('keydown',e=>{if(e.key==='ArrowRight')decide(true);if(e.key==='ArrowLeft')decide(false);if(e.key===' '||e.key==='Enter'){e.preventDefault();el.classList.toggle('flip')}});
+    el.focus({preventScroll:true});
+  }
+  function decide(k){
+    if(busy||!deck.length)return;busy=true;const el=document.getElementById('sw');
+    if(el){el.style.transition='transform .22s ease-in,opacity .22s';el.style.transform=`translateX(${k?560:-560}px) rotate(${k?20:-20}deg)`;el.style.opacity=0;const tg=el.querySelector(k?'.yes':'.no');if(tg)tg.style.opacity=1}
+    setTimeout(()=>{busy=false;const w=deck.shift();if(k){done++;buddy('yay')}else{again.add(w.hz);deck.push(w)}draw()},200);
+  }
+  H={apyes:()=>decide(true),apno:()=>decide(false),apsay:()=>speak(deck[0].hz),apquit:()=>{taskOn=false;go('ap')}};
+  draw();
+}

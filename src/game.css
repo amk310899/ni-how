@@ -323,3 +323,36 @@ button.buddy{border:0;background:none;padding:0;cursor:pointer}
 .combo{animation:combopop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes combopop{from{transform:scale(.3) rotate(-20deg)}}
 .pmap .trav.chr .c-body{animation-duration:2.4s}
+/* ---------- тренировка: набор слов и плитки ---------- */
+.wsets{display:flex;flex-wrap:wrap;gap:8px}
+.wsets button{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:8px 13px;min-height:40px;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;transition:background .2s,transform .12s}
+.wsets button i{font-style:normal;font-weight:500;font-size:12px;opacity:.65}
+.wsets button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wsets button:disabled{opacity:.4}
+.wsets button:active{transform:scale(.95)}
+.btn.wide{width:100%;justify-content:center}
+.tgrp{margin:6px 0 -4px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ttile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;cursor:pointer;min-height:118px;transition:transform .15s,box-shadow .2s,border-color .2s}
+.ttile b{font-size:16px}
+.ttile span:last-child{font-size:13px;color:var(--muted);line-height:1.35}
+.ttile .tzh{font-family:var(--font-zh);font-size:22px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent);margin-bottom:2px}
+.ttile:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.12);transform:translateY(-2px)}
+.ttile:active{transform:scale(.97)}
+.ttile:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+/* ---------- настройки: сворачиваемые разделы ---------- */
+.sgrp{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.sgrp>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;flex-direction:column;gap:2px;position:relative}
+.sgrp>summary::-webkit-details-marker{display:none}
+.sgrp>summary::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.sgrp[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.sgrp>summary b{font-size:17px}
+.sgbody{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+.sgbody>.card{animation:none;box-shadow:none}
+/* ---------- слово дня одной строкой ---------- */
+.wodline{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.wodline .eyebrow{flex:none;margin:0}
+.wodw{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;border:0;background:none;color:inherit;font:inherit;padding:4px 0;cursor:pointer;text-align:left;overflow:hidden}
+.wodw .zh{font-family:var(--font-zh);font-size:22px;flex:none}
+.wodw .py{flex:none;color:var(--muted);font-size:14px}
+.wodw .wru{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
