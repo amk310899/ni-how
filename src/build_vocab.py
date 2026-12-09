@@ -21,7 +21,7 @@ for lvl in (1, 2, 3, 4):
         if not line: continue
         parts = line.split('=')
         hz, ru, th = parts[0], parts[1], parts[2]
-        if hz not in src: bad.append(('not in list', lvl, hz)); continue
+        if hz not in src and len(parts) < 4: bad.append(('not in list', lvl, hz)); continue  # слова HSK 2026 вне старого списка идут с явным пиньинем
         if hz in seen: bad.append(('dup', lvl, hz))
         seen.add(hz)
         if len(parts) > 3: py = parts[3]
@@ -29,7 +29,7 @@ for lvl in (1, 2, 3, 4):
             ps = [f['transcriptions']['pinyin'] for f in src[hz]['forms']]
             low = [p for p in ps if p[0].islower()] or ps
             py = join(low[0], hz)
-        words.append([hz, py, ru, th, lvl, src[hz].get('frequency') or 99999])
+        words.append([hz, py, ru, th, lvl, (src[hz].get('frequency') if hz in src else None) or 99999])
     for hz in src:
         if hz not in seen: bad.append(('missing', lvl, hz))
 print(len(words), 'words;', 'problems:', bad)

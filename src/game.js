@@ -2,7 +2,7 @@
    очки и уровни, дневная цель, заморозка серии, магазин оформлений, достижения,
    карта пути, блиц, слово дня, итоги недели, продолжение урока, варианты порядка слов */
 
-const XPV={mc:2,listen:2,gap:3,pairs:3,odd:3,tone:3,build:4,typed:5,stype:6};
+const XPV={mc:2,listen:2,gap:3,pairs:3,odd:3,tone:3,mw:3,fix:3,sent:2,build:4,typed:5,stype:6};
 const RANKS=[['新手','xīnshǒu','новичок'],['学生','xuésheng','ученик'],['好学生','hǎo xuésheng','прилежный ученик'],['读书人','dúshūrén','книгочей'],
   ['旅行者','lǚxíngzhě','путешественник'],['翻译','fānyì','переводчик'],['老师','lǎoshī','учитель'],['高手','gāoshǒu','мастер'],
   ['专家','zhuānjiā','знаток'],['学者','xuézhě','учёный'],['大师','dàshī','великий мастер'],['汉语通','Hànyǔ tōng','знаток китайского']];
@@ -695,4 +695,198 @@ function apCards(id){
   }
   H={apyes:()=>decide(true),apno:()=>decide(false),apsay:()=>speak(deck[0].hz),apquit:()=>{taskOn=false;go('ap')}};
   draw();
+}
+
+/* ---------- счётные слова 量词 ---------- */
+const MWALL=[...new Set(Object.values(MW).flat())];
+// задание: число или 这/那 + ? + существительное; неверные варианты не подходят к этому слову
+function mwItem(w){
+  const ok=MW[w.hz];if(!ok)return null;
+  const bad=shuffle(MWALL.filter(m=>!ok.includes(m))).slice(0,3);
+  const n=['一','两','三','这','那','几'][Math.floor(Math.random()*6)];
+  return {type:'mw',w,n,opts:[ok[0]].concat(bad),key:ok[0]};
+}
+function vMw(ws){
+  let pool=(ws&&ws.length?ws:ALL).filter(w=>MW[w.hz]);if(pool.length<10)pool=ALL.filter(w=>MW[w.hz]&&w.lv<=Math.max(2,Math.min(target(),MAXL)));
+  const items=shuffle(pool).slice(0,10).map(mwItem).filter(Boolean);
+  runTasks({title:'Счётные слова',items,retry:true,newSet:new Set(),exam:false,onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{save();go('train')},onDone:res=>{
+    save();const all=[...res.values()],pass=all.filter(Boolean).length;
+    view.innerHTML=`<div class="card next">${DONE}<div class="eyebrow">Счётные слова</div><div class="score">${pass} / ${all.length}</div>
+      <p class="muted">Главное: 个 — универсальное, 本 — книги, 张 — плоское, 条 — длинное и гибкое, 件 — одежда и дела, 只 — животные, 辆 — машины, 家 — заведения, 位 — вежливо о людях.</p>
+      <div class="row"><button class="btn primary big" data-act="again">Ещё 10</button><button class="btn ghost" data-act="back">К тренировкам</button></div></div>`;
+    H={again:()=>go('mwq',ws),back:()=>go('train')};
+  }});
+}
+
+/* ---------- цепочка дракона 词语接龙: следующее слово начинается с последнего иероглифа ---------- */
+let chainT=0;
+function vChain(){
+  clearInterval(chainT);
+  const T=Math.max(2,Math.min(target(),MAXL)),mine=ALL.filter(w=>!w.custom&&w.lv<=T);
+  const bot=ALL.filter(w=>!w.custom).concat(BK.extra.filter(x=>x[3]<=6&&!WM.get(x[0])).map(x=>({hz:x[0],py:x[1],ru:bkShort(x[2]),lv:x[3]})));
+  const starts=c=>w=>w.hz[0]===c;
+  const view0=()=>{view.innerHTML=`<div class="card next"><div class="eyebrow">Цепочка дракона · 词语接龙</div><h2>Продолжи цепочку слов</h2>
+    <p class="muted">Каждое следующее слово начинается с последнего иероглифа предыдущего: 学生 → 生日 → 日本. Ходишь ты и дракон по очереди. На ход 15 секунд. Если дракону нечем ответить, ты получаешь бонус и новое слово.</p>
+    <p class="muted">Рекорд: ${state.chainBest||0} слов.</p><div class="row"><button class="btn primary big" data-act="cstart">Начать</button><button class="btn ghost" data-act="cback">Назад</button></div></div>`;
+    H={cstart:start,cback:()=>go('train')}};
+  function start(){
+    const used=new Set(),chain=[];let score=0,left=15,last=null,busy=false;
+    const first=shuffle(mine.filter(w=>w.hz.length===2&&mine.some(starts(w.hz[1]))))[0];push(first,'bot');
+    function push(w,who){used.add(w.hz);chain.push({w,who});last=w}
+    const fresh2=()=>shuffle(mine.filter(x=>!used.has(x.hz)&&x.hz.length===2&&mine.some(w=>starts(x.hz[1])(w)&&!used.has(w.hz))))[0];
+    function opts(){
+      const c=last.hz[last.hz.length-1],good=shuffle(mine.filter(w=>starts(c)(w)&&!used.has(w.hz)));
+      if(!good.length)return null;
+      // ловушки: слова, где этот иероглиф стоит не первым
+      const trap=shuffle(mine.filter(w=>w.hz.includes(c)&&w.hz[0]!==c&&!used.has(w.hz))).slice(0,2);
+      const other=shuffle(mine.filter(w=>w.hz[0]!==c&&!used.has(w.hz)&&w.hz.length===2)).slice(0,3-trap.length);
+      return shuffle([good[0]].concat(trap,other));
+    }
+    function draw(){
+      const o=opts();
+      if(!o){const nw=fresh2();if(!nw){end('Слова закончились!');return}toast('На «'+last.hz.slice(-1)+'» знакомых слов нет, дракон начинает заново');push(nw,'bot');draw();return}
+      const c=last.hz.slice(-1);
+      view.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row" style="gap:8px">${buddyHTML()}<div class="eyebrow">Цепочка · ${score} слов</div></div><div class="row"><span class="bscore" id="ct">${left}</span><button class="btn ghost" data-act="cquit" style="min-height:40px;padding:8px 14px">Выйти</button></div></div>
+        <div class="card chain">${chain.slice(-6).map(x=>`<div class="clink ${x.who}"><span class="zh">${esc(x.w.hz.slice(0,-1))}<b>${esc(x.w.hz.slice(-1))}</b></span><span class="py">${esc(x.w.py)}</span><span class="small">${esc(gloss(x.w))}</span></div>`).join('<span class="carrow" aria-hidden="true">↓</span>')}</div>
+        <div class="card task"><div class="muted small" style="text-align:center">Слово на <b class="zh">${esc(c)}</b> (${esc(CH[c]?CH[c][0]:HZI[c]?HZI[c][4]:'')})</div>
+        <div class="opts">${o.map(w=>`<button class="opt" data-act="cpick" data-k="${esc(w.hz)}"><span class="hz">${esc(w.hz)}</span><span class="py">${esc(w.py)}</span></button>`).join('')}</div></div>`;
+      window.__it={type:'chain',key:o.find(w=>w.hz[0]===c).hz};
+    }
+    function tick(){left--;const e=document.getElementById('ct');if(e)e.textContent=left;if(current!=='chain'){clearInterval(chainT);return}if(left<=0)end('Время вышло.')}
+    function end(why){
+      clearInterval(chainT);taskOn=false;window.__it=null;const rec=score>(state.chainBest||0);if(rec)state.chainBest=score;addXP(Math.min(30,score*2));save();
+      view.innerHTML=`<div class="card next"><div class="eyebrow">Цепочка дракона</div><div class="score">${score} слов</div><p class="muted">${esc(why)} ${rec?'Новый рекорд!':'Рекорд: '+state.chainBest+'.'}</p>${cheerHTML(score>=5?'done':'fail')}
+        <div class="card dict" style="margin:0">${chain.map(x=>`<div class="drow" data-w="${esc(x.w.hz)}" role="button" tabindex="0"><span class="hz">${esc(x.w.hz)}</span><span class="py">${esc(x.w.py)}</span><span class="ru">${esc(x.w.ru)}</span></div>`).join('')}</div>
+        <div class="row"><button class="btn primary big" data-act="cagain">Ещё раз</button><button class="btn ghost" data-act="cback">К тренировкам</button></div></div>`;
+      H={cagain:start,cback:()=>go('train')};
+    }
+    H={cquit:()=>{clearInterval(chainT);taskOn=false;go('train')},cpick:b=>{
+      if(busy)return;const w=WM.get(b.dataset.k),c=last.hz.slice(-1);
+      if(w.hz[0]!==c){b.classList.add('no');buddy('sad');bsay('no');setTimeout(()=>end('Слово '+w.hz+' не начинается с '+c+'.'),700);busy=true;return}
+      busy=true;b.classList.add('ok');push(w,'me');score++;buddy(score%5?'yay':'combo');if(score%5===0)bsay('combo');
+      setTimeout(()=>{busy=false;const d=last.hz.slice(-1),rs=shuffle(bot.filter(x=>starts(d)(x)&&!used.has(x.hz))),reply=rs.find(x=>mine.some(w=>starts(x.hz.slice(-1))(w)&&!used.has(w.hz)))||rs[0];
+        if(!reply){score+=2;toast('Дракону нечем ответить: +2');const nw=fresh2();if(!nw){end('Слова закончились!');return}push(nw,'bot')}
+        else push(reply,'bot');
+        left=15;draw()},500);
+    }};
+    taskOn=true;draw();clearInterval(chainT);chainT=setInterval(tick,1000);
+  }
+  view0();
+}
+
+/* ---------- пробный экзамен HSK 3.0: разделы и время по официальной структуре; устной части нет ---------- */
+const MOCK={1:[['Аудирование',12*60,{listen:10,lsent:10}],['Чтение',20*60,{mc:10,gap:6,rsent:4}]],
+  2:[['Аудирование',17*60,{listen:10,lsent:15}],['Чтение',25*60,{mc:8,gap:9,rsent:8}],['Письмо',10*60,{build:10}]],
+  3:[['Аудирование',23*60,{listen:8,lsent:22}],['Чтение',30*60,{gap:8,fix:8,rsent:14}],['Письмо',20*60,{build:6,stype:4}]],
+  4:[['Аудирование',20*60,{listen:6,lsent:26}],['Чтение',30*60,{gap:10,fix:8,rsent:14}],['Письмо',25*60,{build:3,stype:3}]]};
+let mockLv=0,mockShort=true;
+const zad=n=>n+' '+(n%10===1&&n%100!==11?'задание':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'задания':'заданий');
+const mockN=(plan,k)=>Object.values(plan).reduce((a,c)=>a+Math.max(1,Math.round(c*k)),0);
+function mockItems(lv,plan,k){
+  const W=shuffle(ALL.filter(w=>w.lv===lv)),S0=SENT.filter(s=>s.lv===lv&&s.zh.length>=3&&s.zh.length<=12);
+  const S=shuffle(S0.length>=40?S0:SENT.filter(s=>s.lv<=lv&&s.lv>=lv-1&&s.zh.length>=3&&s.zh.length<=12));
+  let wi=0,si=0;const nw=()=>W[wi++%W.length],ns=()=>S[si++%S.length];
+  const dist=s=>[...new Set(shuffle(S.filter(x=>x.ru!==s.ru&&Math.abs(x.zh.length-s.zh.length)<=3)).map(x=>x.ru))].slice(0,3);
+  const out=[];
+  for(const [t,c] of Object.entries(plan))for(let i=0,n=Math.max(1,Math.round(c*k)),guard=0;i<n&&guard<200;guard++){
+    let it=null;
+    if(t==='listen')it=canListen()?{type:'listen',w:nw()}:{type:'mc',dir:'zr',w:nw()};
+    else if(t==='mc')it={type:'mc',dir:i%2?'rz':'zr',w:nw()};
+    else if(t==='gap'){const s=ns(),w=s.zh.map(x=>WM.get(x)).filter(x=>x&&x.lv>=Math.max(1,lv-1))[0];if(w)it={type:'gap',w,s}}
+    else if(t==='lsent'||t==='rsent'){const s=ns(),d=dist(s);if(d.length===3)it=t==='lsent'&&canListen()?{type:'sent',l:1,s,d}:{type:'sent',s,d}}
+    else if(t==='fix'){const g=shuffle(GR.filter(g=>g.lv<=lv&&g.lv>=lv-1&&g.wr))[0];if(g)it=fixItem(g)}
+    else if(t==='build')it={type:'build',dir:'rz',s:ns()};
+    else if(t==='stype')it={type:'stype',s:ns()};
+    if(it){out.push(it);i++}
+  }
+  return shuffle(out);
+}
+function vMock(){
+  if(!mockLv)mockLv=Math.min(Math.max(1,state.level||1),MAXL);
+  const P=MOCK[mockLv],k=mockShort?1/3:1,M=state.mock||{};
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><h1>Пробный экзамен</h1><button class="btn ghost sm" data-act="back">К тренировкам</button></div>
+  <p class="muted">Разделы, число заданий и время — как в новом экзамене HSK 3.0. Типы заданий наши: перевод на слух и при чтении, пропуски, поиск правильного предложения, сборка и набор фраз. Устной части нет. Ответы не разбираются по ходу — итог в конце.</p>
+  <div class="tabs q4">${[1,2,3,4].map(l=>`<button data-act="mlv" data-lv="${l}" aria-pressed="${l===mockLv}">${LVNAME[l]}${M[l]!=null?' · '+M[l]+'%':''}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:6px"><button data-act="mshort" data-v="1" aria-pressed="${mockShort}">Короткий (треть)</button><button data-act="mshort" data-v="0" aria-pressed="${!mockShort}">Полный</button></div>
+  <div class="card"><h3>${LVNAME[mockLv]}: ${P.length} раздела</h3>${P.map(x=>`<div class="row" style="justify-content:space-between"><b>${x[0]}</b><span class="muted">${zad(mockN(x[2],k))} · ${Math.max(1,Math.round(x[1]*k/60))} мин</span></div>`).join('')}</div>
+  <div class="row"><button class="btn primary big" data-act="mgo">Начать экзамен</button></div>
+  <p class="muted small">Ориентир — 60% по каждому разделу. Официального проходного балла для HSK 3.0 не опубликовано.</p>`;
+  H={back:()=>go('train'),mlv:b=>{mockLv=+b.dataset.lv;vMock()},mshort:b=>{mockShort=b.dataset.v==='1';vMock()},mgo:()=>mockRun(mockLv,k)};
+}
+function mockRun(lv,k){
+  const P=MOCK[lv],R=[];let i=0;
+  const sec=()=>{
+    if(i>=P.length){mockEnd(lv,R);return}
+    const [t,lim,plan]=P[i],items=mockItems(lv,plan,k),sec_=Math.max(60,Math.round(lim*k));
+    view.innerHTML=`<div class="card next"><div class="eyebrow">Раздел ${i+1} из ${P.length}</div><h2>${t}</h2><p class="muted">${zad(items.length)}, ${Math.round(sec_/60)} мин. Когда время выйдет, раздел закончится сам; оставшиеся задания пойдут в минус.</p><div class="row"><button class="btn primary big" data-act="sgo">Начать раздел</button></div></div>`;
+    H={sgo:()=>runTasks({title:'Экзамен · '+t,items,retry:false,silent:true,exam:true,newSet:new Set(),limit:sec_,
+      onAnswer:(w,ok)=>mark(w,ok,true),onQuit:()=>{taskOn=false;go('mock')},
+      onDone:(res,sres,log,timeout)=>{R.push({t,ok:log.filter(x=>x.ok).length,n:items.length,timeout:!!timeout});i++;sec()}})};
+  };
+  sec();
+}
+function mockEnd(lv,R){
+  taskOn=false;const ok=R.reduce((a,r)=>a+r.ok,0),n=R.reduce((a,r)=>a+r.n,0),pct=Math.round(100*ok/n),pass=R.every(r=>r.ok/r.n>=.6);
+  state.mock=state.mock||{};state.mock[lv]=Math.max(state.mock[lv]||0,pct);addXP(Math.round(pct/5));save();
+  view.innerHTML=`<div class="card next">${pass?DONE:''}<div class="eyebrow">Пробный экзамен ${LVNAME[lv]}</div><div class="score">${pct}%</div>
+    <div>${R.map(r=>`<div class="row" style="justify-content:space-between"><b>${r.t}</b><span>${r.ok} из ${r.n} · ${Math.round(100*r.ok/r.n)}%${r.timeout?' · время вышло':''}${r.ok/r.n<.6?' · ниже 60%':''}</span></div>`).join('')}</div>
+    <p class="muted">${pass?'Все разделы не ниже 60%.':'Подтяни разделы ниже 60%: аудирование — тренировка «Аудирование» и диалоги; чтение — грамматика; письмо — сборка фраз и «Письмо к экзамену».'}</p>
+    <div class="row"><button class="btn primary big" data-act="again">Ещё раз</button><button class="btn ghost" data-act="back">К тренировкам</button></div></div>`;
+  H={again:()=>go('mock'),back:()=>go('train')};
+}
+
+/* ---------- рассказы по уровням с вопросами (тексты свои, слова только из словаря уровня) ---------- */
+let stLv=0;
+function vStories(){
+  if(!stLv)stLv=Math.min(Math.max(1,state.level||1),MAXL);const D=state.story||{};
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><h1>Рассказы</h1><button class="btn ghost" data-act="back">К тренировкам</button></div>
+  <p class="muted">Короткие тексты только из слов своего уровня. Нажми на слово — увидишь перевод. После текста — вопросы на понимание.</p>
+  <div class="tabs q4">${[1,2,3,4].map(l=>`<button data-act="slv" data-lv="${l}" aria-pressed="${l===stLv}">${LVNAME[l]}</button>`).join('')}</div>
+  <div class="glist">${STORY.filter(x=>x.lv===stLv).map(x=>`<button class="grow" data-act="st" data-id="${x.id}"><span><b>${esc(x.t)}</b><br><span class="muted small">${x.l.length} предложений · ${x.q.length} вопроса</span></span><span class="muted small">${D[x.id]!=null?D[x.id]+' из '+x.q.length:''}</span></button>`).join('')}</div>`;
+  H={back:()=>go('train'),slv:b=>{stLv=+b.dataset.lv;vStories()},st:b=>go('story',STORY.find(x=>x.id===b.dataset.id))};
+}
+function vStory(x){
+  if(!x){go('stories');return}
+  const Q=x.q.map(q=>({q:q[0],ok:q[1],o:shuffle(q.slice(1))})),ans={};
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="eyebrow">Рассказ · ${LVNAME[x.lv]}</div><h2>${esc(x.t)}</h2></div><button class="btn ghost sm" data-act="back">К списку</button></div>
+  <div class="card">${x.l.map(l=>`<div class="zhline left stl">${l[0].map(t=>tokHTML(t,null,true)).join('')}<span class="tpunct">。</span></div>`).join('')}
+    <div class="row"><button class="say" data-act="splay">Слушать</button><button class="say" data-act="sru">Перевод</button></div>
+    <div class="dru" hidden>${x.l.map(l=>esc(l[1])).join(' ')}</div></div>
+  <div class="card"><h3>Вопросы</h3>${Q.map((q,i)=>`<div class="sq" data-i="${i}"><p><b>${i+1}. ${esc(q.q)}</b></p><div class="opts one">${q.o.map(o=>`<button class="opt" data-act="sa" data-i="${i}" data-k="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <div class="row"><button class="btn primary big" data-act="scheck" disabled>Проверить</button></div><div id="sres"></div></div>`;
+  H={back:()=>{try{speechSynthesis.cancel()}catch(e){}go('stories')},
+    splay:()=>speak(x.l.map(l=>l[0].join('')).join('。')),
+    sru:()=>{const e=view.querySelector('.dru');e.hidden=!e.hidden},
+    sa:b=>{const i=+b.dataset.i;ans[i]=b.dataset.k;view.querySelectorAll(`.opt[data-i="${i}"]`).forEach(o=>o.setAttribute('aria-pressed',o===b));
+      view.querySelector('[data-act=scheck]').disabled=Object.keys(ans).length<Q.length},
+    scheck:b=>{let n=0;Q.forEach((q,i)=>{view.querySelectorAll(`.opt[data-i="${i}"]`).forEach(o=>{o.disabled=true;if(o.dataset.k===q.ok)o.classList.add('ok');else if(o.dataset.k===ans[i])o.classList.add('no')});if(ans[i]===q.ok)n++});
+      state.story=state.story||{};const first=state.story[x.id]==null;state.story[x.id]=Math.max(state.story[x.id]||0,n);if(first)addXP(5+n*2);save();b.remove();
+      const nx=STORY.filter(y=>y.lv===x.lv)[STORY.filter(y=>y.lv===x.lv).indexOf(x)+1];
+      document.getElementById('sres').innerHTML=`<p><b>${n} из ${Q.length}</b> ${n===Q.length?'— всё понял.':'— перечитай текст и посмотри перевод.'}</p><div class="row">${nx?'<button class="btn primary" data-act="snext">Следующий рассказ</button>':''}<button class="btn ghost" data-act="back">К списку</button></div>`;
+      H.snext=()=>go('story',nx)}};
+}
+/* ---------- чэнъюи: свои разборы; режим «угадай смысл по иероглифам» ---------- */
+let cyQ='';
+function vCy(){
+  const K=state.cy||{},f=cyQ.trim().toLowerCase(),L=CY.filter(c=>!f||c[0].includes(f)||c[1].replace(/[^a-z ]/gi,'').toLowerCase().includes(f)||c[3].toLowerCase().includes(f)||c[2].toLowerCase().includes(f));
+  view.innerHTML=`<div class="row" style="justify-content:space-between"><h1>Чэнъюи</h1><button class="btn ghost" data-act="back">К тренировкам</button></div>
+  <p class="muted">Устойчивые выражения из четырёх иероглифов. В экзамене HSK их немного, но в речи и текстах — постоянно. Сначала смотри буквальный смысл по иероглифам, потом переносный.</p>
+  <div class="row"><button class="btn primary big" data-act="cyq">Угадай смысл · 10</button></div>
+  <input class="search" id="cyf" placeholder="Поиск: иероглифы, пиньинь, смысл" value="${esc(cyQ)}">
+  <div class="cyl">${L.map(c=>`<details class="card cy"><summary><span class="zh" style="font-family:var(--font-zh);font-size:22px">${esc(c[0])}</span> <span class="py">${esc(c[1])}</span>${K[c[0]]?' <span class="muted small">· знаю</span>':''}<br><span class="muted small">${esc(c[3])}</span></summary>
+    <p class="muted small">Буквально: ${c[0].split('').map((h,i)=>`<span class="ch hzw" data-w="${esc(h)}">${esc(h)}</span> ${esc(c[2].split(' · ')[i]||'')}`).join(' · ')}</p>
+    ${c[4]?`<p><span class="zh" style="font-family:var(--font-zh)">${esc(c[4])}</span><br><span class="muted small">${esc(c[5])}</span></p>`:''}
+    <div class="row"><button class="say" data-act="cysay" data-k="${esc(c[0])}">Слушать</button></div></details>`).join('')||'<p class="muted">Ничего не нашлось.</p>'}</div>`;
+  const inp=document.getElementById('cyf');inp.oninput=()=>{cyQ=inp.value;const p=inp.selectionStart;vCy();const n=document.getElementById('cyf');n.focus();n.setSelectionRange(p,p)};
+  H={back:()=>go('train'),cysay:b=>{const c=CY.find(x=>x[0]===b.dataset.k);speak(c[4]||c[0])},cyq:cyQuiz};
+}
+function cyQuiz(){
+  const K=state.cy||{},pool=shuffle(CY).sort((a,b)=>(K[a[0]]?1:0)-(K[b[0]]?1:0)).slice(0,10);
+  const items=pool.map(c=>({type:'sent',p:'Угадай смысл по иероглифам',s:{zh:[c[0]],ru:c[3]},sub:c[1]+' · '+c[2],d:shuffle(CY.filter(x=>x!==c)).slice(0,3).map(x=>x[3]),cy:c[0]}));
+  runTasks({title:'Чэнъюи',items,retry:true,newSet:new Set(),onQuit:()=>go('cy'),
+    onDone:(res,sres,log)=>{state.cy=state.cy||{};
+      // первые 10 записей лога — первый проход по pool (повторы ошибок идут в конец)
+      const ok=log.filter(r=>r.ok).length;pool.forEach((c,i)=>{if(log[i]&&log[i].ok)state.cy[c[0]]=1});save();
+      view.innerHTML=`<div class="card next"><div class="eyebrow">Чэнъюи</div><div class="score">${ok} из ${log.length}</div><p class="muted">Выражение отмечается «знаю», если угадано с первого раза.</p><div class="row"><button class="btn primary big" data-act="again">Ещё 10</button><button class="btn ghost" data-act="back">К списку</button></div></div>`;
+      H={again:cyQuiz,back:()=>go('cy')}}});
 }

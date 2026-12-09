@@ -367,3 +367,25 @@ button.card.lv:active{transform:scale(.98)}
 button.card.lv.mine{border-color:var(--accent)}
 .lvgo{font-size:13px;color:var(--accent);font-weight:600}
 .pickcard{grid-column:auto}
+.say.star{display:inline-flex;align-items:center;gap:6px}
+.say.star svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.say.star.on{color:#c98a12;border-color:#e2b13c}
+.say.star.on svg{fill:#f2c94c;stroke:#c98a12}
+.softnote{width:100%;margin:6px 0 0;font-size:14px;color:var(--accent);font-weight:600}
+.hzfacts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:14px}
+.hzfacts div{display:flex;gap:6px}.hzfacts dt{color:var(--muted)}.hzfacts dd{margin:0;font-weight:600}
+.homs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.homs .ch,.homs>span{font-family:var(--font-zh);font-size:22px;min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:inherit;display:inline-grid;place-items:center}
+.hzlv{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:10px 0 2px}
+.tpunct{align-self:flex-end;padding:0 2px 18px;font-size:20px}
+textarea.search{font-family:var(--font-zh);font-size:18px;resize:vertical;min-height:110px}
+.mwq{display:flex;gap:10px;justify-content:center;align-items:center;font-size:40px;margin:10px 0}
+.mwq .zh{font-family:var(--font-zh)}
+.mwgap{min-width:56px;height:56px;border-radius:12px;border:2px dashed var(--accent);display:grid;place-items:center;font-size:24px;color:var(--accent)}
+.chain{display:flex;flex-direction:column;align-items:center;gap:2px}
+.clink{display:flex;gap:10px;align-items:baseline;padding:6px 12px;border-radius:12px;background:var(--soft)}
+.clink.me{background:var(--accent);color:var(--accent-ink)}
+.clink .zh{font-family:var(--font-zh);font-size:24px}.clink .zh b{text-decoration:underline;text-underline-offset:4px}
+.clink .py{font-size:13px;opacity:.85}
+.carrow{color:var(--muted);font-size:14px}
+.gwhen{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft)}

@@ -15,7 +15,7 @@ for l in open('/home/claude/app/fix.txt', encoding='utf8'):
 fixed = set()
 sents, bad = [], []
 import itertools
-for line in itertools.chain(open('/home/claude/app/sent.txt', encoding='utf8'), open('/home/claude/app/sent2.txt', encoding='utf8'), open('/home/claude/app/sent4.txt', encoding='utf8'), open('/home/claude/app/sent5.txt', encoding='utf8')):
+for line in itertools.chain(open('/home/claude/app/sent.txt', encoding='utf8'), open('/home/claude/app/sent2.txt', encoding='utf8'), open('/home/claude/app/sent4.txt', encoding='utf8'), open('/home/claude/app/sent5.txt', encoding='utf8'), open('/home/claude/app/sent6.txt', encoding='utf8')):
     line = line.strip()
     if not line: continue
     zh, ru = line.split('|')
@@ -65,6 +65,25 @@ for i, g in enumerate(gr):
         toks = zh.split(); gbad += [t for t in toks if t not in known]
         if toks != g['zh']: g['x'].append([toks, ru])
     del g['zh'], g['ru']
+# «когда изучать» и пара «неверно > верно» для старых правил
+for line in open('/home/claude/app/grammar3.txt', encoding='utf8'):
+    if not line.strip(): continue
+    k, when, pair = line.rstrip('\n').split('|'); g = next(x for x in gr if ','.join(x['k']) == k)
+    w, r = pair.split('>'); g['w'] = when; g['wr'] = [w.split(), r.split()]
+    gbad += [t for t in w.split() + r.split() if t not in known]
+# уровень рамок по программе HSK 2026: по самому простому слову рамки он выходит заниженным
+LV4 = {'是…的': 2, '一…也不': 2, '不…了': 2, '多长时间': 2, '没有…那么': 2, '红的': 2, '看起来': 3, '一…就': 3, '好好': 3, '挂': 3, '谁都': 4, '一天比一天': 4}
+# новые правила целиком в одной строке; ключ может быть рамкой (是…的), но хотя бы один ключ — слово словаря
+for line in open('/home/claude/app/grammar4.txt', encoding='utf8'):
+    if not line.strip(): continue
+    k, title, rule, f, pts, err, when, pair, exs = line.rstrip('\n').split('|'); ks = k.split(',')
+    kn = [x for x in ks if x in known]
+    if not kn: gbad.append(('no known key', k)); continue
+    w, r = pair.split('>'); X = [[e.split('=')[0].split(), e.split('=')[1]] for e in exs.split(';')]
+    gbad += [t for t in w.split() + r.split() + [t for x in X for t in x[0]] if t not in known]
+    gr.append({'k': ks, 't': title, 'r': rule, 'lv': LV4.get(ks[0]) or min(known[x][4] for x in kn), 'id': 'g%d' % len(gr), 'f': f, 'p': pts.split(';'), 'e': err, 'x': X, 'w': when, 'wr': [w.split(), r.split()]})
+assert len({g['id'] for g in gr}) == len(gr) and len({','.join(g['k']) for g in gr}) == len(gr)
+gr.sort(key=lambda g: g['lv'])  # порядок изучения: по уровням, внутри уровня как в файлах; id остаются прежними
 print('grammar2 unused', list(g2), 'examples', sum(len(g['x']) for g in gr))
 sim, sbad = [], []
 for i, line in enumerate(l for l in open('/home/claude/app/sim.txt', encoding='utf8') if l.strip()):
@@ -79,12 +98,29 @@ import subprocess; subprocess.run(['python3','/home/claude/app/gen_chars.py'],ch
 t = open('/home/claude/app/template.html', encoding='utf8').read()
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 out = t.replace('__WORDS__', js(words)).replace('__SENTS__', js(sents))
-out = out.replace('__SIM__', js(sim)).replace('__DLG__', js(dlg)).replace('__GR__', js(gr))
+st, sbad = [], []
+for line in open('/home/claude/app/stories.txt', encoding='utf8'):
+    line = line.strip()
+    if not line: continue
+    if line[0] == '@':
+        _, lv, title = line.split(' ', 2); cur = {'id': 's%d' % len(st), 'lv': int(lv), 't': title, 'l': [], 'q': []}; st.append(cur)
+    elif line[0] == '?':
+        cur['q'].append(line[1:].split('|'))
+    else:
+        zh, ru = line.split('|'); toks = zh.split()
+        sbad += [t for t in toks if t not in known or known[t][4] > cur['lv']]
+        cur['l'].append([toks, ru])
+assert not sbad, sbad
+assert all(len(q) == 4 for s in st for q in s['q'])
+cy = [l.rstrip('\n').split('|') for l in open('/home/claude/app/chengyu.txt', encoding='utf8') if l.strip()]
+assert all(len(c) == 6 for c in cy) and len({c[0] for c in cy}) == len(cy)
+print('stories', len(st), '| chengyu', len(cy))
+out = out.replace('__STORY__', js(st)).replace('__CY__', js(cy)).replace('__SIM__', js(sim)).replace('__DLG__', js(dlg)).replace('__GR__', js(gr))
 # ap.js идёт в ранний скрипт: данные нужны уже при первом построении словаря
 out = out.replace('//__CHARSJS__', open('/home/claude/app/chars.js', encoding='utf8').read()+open('/home/claude/app/ap.js', encoding='utf8').read())
 out = out.replace('/*__GAMECSS__*/', open('/home/claude/app/game.css', encoding='utf8').read()).replace('//__GAMEJS__', open('/home/claude/app/decor.js', encoding='utf8').read()+open('/home/claude/app/game.js', encoding='utf8').read())
 out = out.replace('__BK__', open('/home/claude/app/bkrs.json', encoding='utf8').read())
-out = out.replace('__CHARS__', open('/home/claude/app/chars.json', encoding='utf8').read()).replace('__STROKES__', open('/home/claude/app/strokes.json', encoding='utf8').read())
+out = out.replace('__CHARS__', open('/home/claude/app/chars.json', encoding='utf8').read()).replace('__HANZI__', open('/home/claude/app/hanzi.json', encoding='utf8').read()).replace('__MW__', open('/home/claude/app/mw.json', encoding='utf8').read()).replace('__WRT__', open('/home/claude/app/writing.json', encoding='utf8').read()).replace('__STROKES__', open('/home/claude/app/strokes.json', encoding='utf8').read())
 out = out.replace('__HW__', open('/home/claude/hw/node_modules/hanzi-writer/dist/hanzi-writer.min.js', encoding='utf8').read())
 ver, vdate = open('/home/claude/app/VERSION').read().split()
 out = out.replace('__VER__', ver).replace('__VDATE__', vdate)
