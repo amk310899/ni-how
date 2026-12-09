@@ -925,17 +925,15 @@ function vHome(){
     <p class="muted">До мини-экзамена: ${Math.max(0,(pool.length>=EXAM?(state.examLater||0)+EXAM:EXAM)-pool.length)} слов. Всего в очереди на изучение: ${q.length}.</p>
     <div class="row"><button class="btn primary big" data-act="lesson">${state.resume?'Продолжить урок':'Начать урок'}</button>${state.resume?'<button class="btn" data-act="relesson">Начать заново</button>':''}</div>`;
   }
-  // главное действие уже на большой кнопке вверху: здесь его не дублируем
-  const ck=contPlan().k;next=next.replace(new RegExp('<button class="btn primary big" data-act="'+ck+'">[^<]*</button>'),'');
   const lv=l=>{
-    if(l>MAXL)return `<div class="card lv"><b>${LVNAME[l]}</b><div class="meter"></div><span class="muted small">${LVTOTAL[l]} слов, ещё не загружены</span></div>`;
+    if(l>MAXL)return `<button class="card lv" data-act="lvdict" data-lv="${l}"><b>${LVNAME[l]}</b><div class="meter"></div><span class="muted small">${LVTOTAL[l]} слов · в уроки не загружены, есть в словаре</span></button>`;
     const c=counts(l),p=x=>(100*x/c.n).toFixed(1)+'%';
-    return `<div class="card lv"><b>${LVNAME[l]}</b>
+    return `<button class="card lv${l===state.level?' mine':''}" data-act="lvdict" data-lv="${l}"><b>${LVNAME[l]}${l===state.level?' <span class="chip">мой уровень</span>':''}</b>
     <div class="meter"><i class="k" style="width:${p(c.k)}"></i><i class="m" style="width:${p(c.m)}"></i><i class="l" style="width:${p(c.l)}"></i><i class="r" style="width:${p(c.r)}"></i></div>
-    <span class="muted small">${c.k+c.m} из ${c.n} знаю · ${c.u+c.r+c.l} в работе</span></div>`;
+    <span class="muted small">${c.k+c.m} из ${c.n} знаю · ${c.u+c.r+c.l} в работе</span><span class="lvgo">слова уровня →</span></button>`;
   };
   const due=dueList(),hard=hardList();
-  const rev=due.length&&ck!=='review'?`<div class="card next"><div class="eyebrow">Интервальное повторение</div><h2>Пора повторить: ${due.length} слов</h2>
+  const rev=due.length?`<div class="card next"><div class="eyebrow">Интервальное повторение</div><h2>Пора повторить: ${due.length} слов</h2>
     <p class="muted">Сданные слова возвращаются через 1, 3, 7, 16 и 35 дней. Ошибся: интервал начинается заново.</p>
     <div class="row"><button class="btn primary big" data-act="review">Повторить ${Math.min(20,due.length)} слов</button></div></div>`:'';
   const hrd=hard.length?`<div class="card side"><div class="eyebrow">Трудные слова</div><h3>${hard.length} слов, в которых ты ошибался два раза и больше</h3>
@@ -949,10 +947,11 @@ function vHome(){
   H.bkgrant=async()=>{await bkGrant();go(state.level===null?'pick':'home')};
   H.bkok=()=>{bkNote='';go('home')};
   view.innerHTML=`
-  ${pickGreet()}${heroHTML()}${weekCard()}${bkInfo}${bkAsk}${chestHTML()}${rev}<div class="card next">${next}</div>${bossCard()}${wodHTML()}${post}${hrd}
-  <div><div class="row" style="justify-content:space-between"><h3>Прогресс по уровням</h3><span class="muted small">Мой уровень: ${LVNAME[state.level]}</span></div></div>
-  <div class="levels">${[1,2,3,4,5].map(lv).join('')}</div>
+  ${pickGreet()}${heroHTML()}${weekCard()}${bkInfo}${bkAsk}
+  <h3 class="hsec">Что делать сейчас</h3>${rev}${next?`<div class="card next">${next}</div>`:''}${post}${chestHTML()}${bossCard()}${hrd}${wodHTML()}
   ${progHTML()}
+  <div><h3 class="hsec">Прогресс по уровням</h3><p class="muted small" style="margin:4px 0 0">Нажми на уровень, чтобы открыть его слова в словаре.</p></div>
+  <div class="levels">${[1,2,3,4,5].map(lv).join('')}</div>
   <div class="legend"><span class="k">знал заранее</span><span class="m">сдано на экзамене</span><span class="l">пройдено, ждёт экзамена</span><span class="r">на повторном изучении</span><span>ещё не изучено</span></div>`;
   H.theme=b=>{const th=b.dataset.th,T=Math.min(target(),MAXL);
     if(themeQueue(th).length)go('lesson',{th});else go('cards',shuffle(ALL.filter(w=>w.lv===T&&w.th===th)).slice(0,20))};
@@ -962,19 +961,16 @@ function vHome(){
   H.lesson=()=>go('lesson',state.resume?{resume:true}:undefined);
   H.relesson=()=>{const r=state.resume;if(r){state.resume={ws:r.ws,th:r.th,intro:0};save()}go('lesson',r&&r.th?{th:r.th}:undefined)};
   H.exam=()=>go('exam');
+  H.lvdict=b=>{dictLv=+b.dataset.lv;dictQ='';go('dict')};
 }
 
 function progHTML(){
-  const d=state.days[today()]||[0,0],T=Math.min(target(),MAXL);let n=0;
+  const T=Math.min(target(),MAXL);
   const ths=[...new Set(ALL.filter(w=>w.lv===T).map(w=>w.th))];
   const tm=ths.map(c=>{const ws=ALL.filter(w=>w.lv===T&&w.th===c),dn=ws.filter(isKnown).length,full=dn===ws.length;
     return `<button class="tm ${full?'full':''}" data-act="theme" data-th="${c}"><div class="row"><span>${esc(TH[c])}</span><span class="muted small">${dn}/${ws.length}</span></div><div class="meter"><i class="${full?'m':'k'}" style="width:${100*dn/ws.length}%"></i></div><span class="muted small">${full?'повторить карточками':'начать урок'}</span></button>`}).join('');
-  return `<div class="tiles3">
-    <div class="card tile3"><span class="muted small">Серия</span><b>${streak()} дн.</b><span class="muted small">${streakInfo().frozen?'подряд · пропуск прощён, заморозка потрачена':'подряд · один пропуск в неделю прощается'}</span></div>
-    <div class="card tile3"><span class="muted small">Сегодня новых слов</span><b>${d[0]}</b><span class="muted small">в уроках</span></div>
-    <div class="card tile3"><span class="muted small">Сегодня повторено</span><b>${d[1]}</b><span class="muted small">слов на повторении и экзамене</span></div>
-    <div class="card pickcard"><span class="ht">&#9829;</span><span>Ты в любом случае 100 из 100, а китайский - это всего лишь способ передачи мыслей между людьми из другой страны</span></div></div>
-  <div><div class="row" style="justify-content:space-between"><h3>Темы ${LVNAME[T]}</h3><button class="btn ghost sm" data-g="mapmode">${state.listView?'Показать карту':'Показать списком'}</button></div><p class="muted small" style="margin:4px 0 0">Темы идут от бытовых ситуаций к более сложным. Нажми на тему, чтобы начать урок именно по ней.</p></div>${state.listView?`<div class="tmap">${tm}</div>`:mapHTML(T,ths)}`;
+  return `<div class="card pickcard"><span class="ht">&#9829;</span><span>Ты в любом случае 100 из 100, а китайский - это всего лишь способ передачи мыслей между людьми из другой страны</span></div>
+  <div><div class="row" style="justify-content:space-between"><h3 class="hsec">Темы ${LVNAME[T]}</h3><button class="btn ghost sm" data-g="mapmode">${state.listView?'Показать карту':'Показать списком'}</button></div><p class="muted small" style="margin:4px 0 0">Темы идут от бытовых ситуаций к более сложным. Нажми на тему, чтобы начать урок именно по ней.</p></div>${state.listView?`<div class="tmap">${tm}</div>`:mapHTML(T,ths)}`;
 }
 
 /* ---------- проверка свайпами ---------- */

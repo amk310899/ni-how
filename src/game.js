@@ -186,14 +186,15 @@ function contPlan(){
   return {t:'Блиц на время',s:'60 секунд',go:()=>go('blitz')};
 }
 function heroHTML(){
-  const d=today(),x=dayRow(d),g=state.goal,p=Math.min(1,x[2]/g),C=2*Math.PI*44,lv=lvlOf(state.xp),r=rankOf(lv),b0=lvlBase(lv),b1=lvlBase(lv+1),c=contPlan();
+  const d=today(),x=dayRow(d),g=state.goal,p=Math.min(1,x[2]/g),C=2*Math.PI*44,lv=lvlOf(state.xp),r=rankOf(lv),b0=lvlBase(lv),b1=lvlBase(lv+1);
   return `<div class="card hero">
     <div class="ring${p>=1?' full':''}" title="Дневная цель"><svg viewBox="0 0 104 104"><circle class="tr" cx="52" cy="52" r="44"/><circle class="pr" cx="52" cy="52" r="44" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>
       <div class="rc"><b>${x[2]}</b><span>из ${g} очков</span><span>${p>=1?'цель дня есть':'цель дня'}</span></div></div>
     <div class="hinfo"><div class="rank"><span class="zh">${r[0]}</span><b>Уровень ${lv}</b><span class="muted small">${esc(r[1])} · ${esc(r[2])}</span></div>
       <div class="xpbar"><i style="width:${(100*(state.xp-b0)/(b1-b0)).toFixed(1)}%"></i></div>
-      <div class="muted small">${state.xp-b0} из ${b1-b0} очков до уровня ${lv+1} · ${COIN} ${state.coins} монет</div></div>
-    <div class="row"><button class="btn primary big" data-g="cont">${esc(c.t)}${c.s?`<span class="contsub">${esc(c.s)}</span>`:''}</button><button class="btn" data-g="rewards">Магазин и награды</button></div></div>`;
+      <div class="muted small">${state.xp-b0} из ${b1-b0} очков до уровня ${lv+1}</div></div>
+    <div class="hstats"><span><b>${streak()}</b> дн. подряд${streakInfo().frozen?' · пропуск прощён':''}</span><span><b>${x[0]}</b> новых сегодня</span><span><b>${x[1]}</b> повторено</span></div>
+    <div class="row"><button class="btn" data-g="rewards">${COIN} ${state.coins} · Магазин и награды</button></div></div>`;
 }
 
 /* ---------- слово дня ---------- */
